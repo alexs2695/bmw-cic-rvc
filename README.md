@@ -9,6 +9,11 @@ never opens it.
 
 *The CIC's own software in an emulator, with this plugin. Not a photo of a car.*
 
+![The parking menu in a car](docs/first-car.jpg)
+
+*The first car it ran in, where the PDC's picture is coded upright. Photo by the
+car's owner.*
+
 What works now: the car's own PDC, shown in that menu. It opens when the PDC
 switches on and closes when it switches off, as the car's own page does.
 
