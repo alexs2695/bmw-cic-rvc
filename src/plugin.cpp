@@ -1,0 +1,363 @@
+// Shows the car's own PDC in the parking menu of later cars, which HmiMain has but an E60 never opens.
+//
+// The menu lives on CPxyCANDevicesParkingFunctions, which later cars' gateways fill from the bus and an
+// E60's does not. The plugin listens to the PDC in CPxyVehicle and fills those functions the way their
+// own message handlers do: the value, the valid flag, the listeners. HmiMain does the rest.
+#include "framework.h"
+#include "hmimain.h"
+#include "log.h"
+
+#include <fcntl.h>
+#include <pthread.h>
+#include <stdio.h>
+#include <string.h>
+#include <sys/stat.h>
+#include <time.h>
+#include <unistd.h>
+
+#define PLUGIN_VERSION "0.1"
+
+using parkmenu::log_line;
+using parkmenu::log_thread;
+using parkmenu::now_ms;
+
+namespace {
+
+const unsigned THREAD_STACK = 65536;
+const long LOOK_MS = 1000;
+
+// One letter for each time HmiMain ended soon after something risky; two switch the plugin off.
+const char STRIKES_FILE[] = "/mnt/hbdebug/parkmenu/strikes";
+const int STRIKES_MAX = 2;
+const long START_RISK_MS = 20000;
+const long MENU_RISK_MS = 10000;
+
+const int PDC_ON = 1;
+const int ALL_BUTTONS = 0x1F;
+const int NORMAL_OPERATION = 0xA0;
+const int PDC_ONLY = 3;
+const unsigned char NO_SENSOR = 0xFF;
+const unsigned SENSORS = 4;
+
+typedef void *(*Getter)();
+typedef char *(*Service)(unsigned instance);
+typedef int (*Feature)(void *server, int feature);
+typedef void (*NewTarget)(void *self);
+typedef void (*Callback)(void *self, void *property);
+typedef int (*AddListener)(void *property, void *target, Callback callback, int zero);
+typedef int (*Valid)(void *property);
+typedef void (*SetValid)(void *property, int valid);
+typedef void (*Notify)(void *listeners, void *property);
+typedef void (*Job)(void *object, int, void *runnable);
+typedef int (*ExecutorAdd)(void *executor, void *object, Job job, int zero, void *runnable);
+typedef void (*RunnableMethod)(void *self);
+
+bmw::PluginApp *app;
+void *executor;
+RunnableMethod job_methods[12];
+unsigned long job_runnable[16];
+
+pthread_t worker;
+bool worker_started;
+volatile bool ending;
+volatile bool job_queued;
+volatile bool looked;
+volatile long risk_until;
+
+// On HmiMain's thread only.
+unsigned long status_target[hmimain::DELEGATE_TARGET_WORDS];
+unsigned long distance_target[hmimain::DELEGATE_TARGET_WORDS];
+char *vehicle;
+char *functions;
+bool shown;
+bool shown_before;
+
+int strikes()
+{
+    struct stat found;
+    return stat(STRIKES_FILE, &found) == 0 ? (int)found.st_size : 0;
+}
+
+void risk_begins(long ms)
+{
+    if (!risk_until) {
+        int fd = open(STRIKES_FILE, O_WRONLY | O_CREAT | O_APPEND, 0644);
+
+        if (fd >= 0) {
+            write(fd, "x", 1);
+            fsync(fd);
+            close(fd);
+        }
+    }
+
+    risk_until = now_ms() + ms;
+}
+
+// Emptied, not deleted: the next letter then needs no new directory entry before a crash.
+void risk_over()
+{
+    int fd = open(STRIKES_FILE, O_WRONLY | O_TRUNC);
+
+    if (fd >= 0) {
+        close(fd);
+    }
+
+    risk_until = 0;
+}
+
+bool is_member(char *service, const hmimain::Member &member)
+{
+    return *(unsigned long *)(service + member.offset) == member.vtable;
+}
+
+bool has_value(char *property)
+{
+    return ((Valid)hmimain::PROPERTY_VALID)(property) != 0;
+}
+
+void fill(const hmimain::Member &member, const void *value, unsigned size)
+{
+    char *property = functions + member.offset;
+    ((SetValid)hmimain::SET_VALID)(property, 0);
+    memcpy(property + hmimain::VALUE, value, size);
+    ((SetValid)hmimain::SET_VALID)(property, 1);
+    ((Notify)hmimain::NOTIFY)(property + hmimain::LISTENERS, property);
+    ((Notify)hmimain::NOTIFY)(property + hmimain::MORE_LISTENERS, property);
+}
+
+void fill_distances()
+{
+    char *property = vehicle + hmimain::PDC_DISTANCE.offset;
+
+    if (!has_value(property)) {
+        return;
+    }
+
+    // The car sends the four rear sensors first. The menu has six fields a side: the outer two stay empty.
+    unsigned char rear[SENSORS + 2];
+    unsigned char front[SENSORS + 2];
+    memset(rear, NO_SENSOR, sizeof rear);
+    memset(front, NO_SENSOR, sizeof front);
+    memcpy(rear + 1, property + hmimain::DISTANCES, SENSORS);
+    memcpy(front + 1, property + hmimain::DISTANCES + SENSORS, SENSORS);
+    fill(hmimain::DISTANCE_REAR, rear, sizeof rear);
+    fill(hmimain::DISTANCE_FRONT, front, sizeof front);
+}
+
+void show(bool on)
+{
+    if (on == shown) {
+        return;
+    }
+
+    if (!shown_before) {
+        shown_before = true;
+        risk_begins(MENU_RISK_MS);
+    }
+
+    shown = on;
+
+    if (on) {
+        fill(hmimain::FUNCTIONS_AVAILABLE, &ALL_BUTTONS, sizeof ALL_BUTTONS);
+        fill(hmimain::FUNCTION_STATUS, &NORMAL_OPERATION, sizeof NORMAL_OPERATION);
+        fill_distances();
+    }
+
+    const int mode[] = {PDC_ONLY, on};
+    fill(hmimain::ACTIVATION_MODE, mode, sizeof mode);
+    log_line(on ? "PDC on: the menu opens" : "PDC off: the menu closes");
+}
+
+void on_status(void *, void *)
+{
+    char *property = vehicle + hmimain::PDC_STATUS.offset;
+
+    if (has_value(property)) {
+        show(*(int *)(property + hmimain::VALUE) == PDC_ON);
+    }
+}
+
+void on_distance(void *, void *)
+{
+    if (shown) {
+        fill_distances();
+    }
+}
+
+bool add_listener(const hmimain::Member &member, unsigned long *target, Callback callback)
+{
+    ((NewTarget)hmimain::DELEGATE_TARGET)(target);
+    return ((AddListener)hmimain::ADD_PROPERTY_LISTENER)(vehicle + member.offset, target, callback, 0) != 0;
+}
+
+bool coded()
+{
+    void *server = ((Getter)hmimain::VARIANT_SERVER)();
+    bool menu = server && ((Feature)hmimain::FEATURE)(server, hmimain::MACRO_L6_PARKMENU);
+    bool pdc = server && ((Feature)hmimain::FEATURE)(server, hmimain::MACRO_PDC);
+    char text[100];
+    snprintf(text, sizeof text, "coding: MACRO_L6_PARKMENU %s, MACRO_PDC %s", menu ? "on" : "off", pdc ? "on" : "off");
+    log_line(text);
+    return menu && pdc;
+}
+
+void listen()
+{
+    if (!coded()) {
+        log_line("the car's own PDC page is used: off");
+        return;
+    }
+
+    vehicle = ((Service)hmimain::VEHICLE_SERVICE)(0);
+    functions = ((Service)hmimain::PARKING_SERVICE)(hmimain::PARKING_INSTANCE);
+
+    if (!vehicle || !functions || !is_member(vehicle, hmimain::PDC_STATUS) ||
+        !is_member(vehicle, hmimain::PDC_DISTANCE) || !is_member(functions, hmimain::FUNCTIONS_AVAILABLE) ||
+        !is_member(functions, hmimain::ACTIVATION_MODE) || !is_member(functions, hmimain::DISTANCE_FRONT) ||
+        !is_member(functions, hmimain::DISTANCE_REAR) || !is_member(functions, hmimain::FUNCTION_STATUS)) {
+        log_line("the services are not as expected: off");
+        return;
+    }
+
+    if (!add_listener(hmimain::PDC_STATUS, status_target, &on_status) ||
+        !add_listener(hmimain::PDC_DISTANCE, distance_target, &on_distance)) {
+        log_line("a listener was refused");
+        return;
+    }
+
+    log_line("listening to the PDC");
+    on_status(0, 0);
+}
+
+void listen_job(void *, int, void *)
+{
+    if (!looked && ((Getter)hmimain::SERVICE_MANAGER)()) {
+        looked = true;
+        listen();
+    }
+
+    job_queued = false;
+}
+
+void runnable_method(void *)
+{
+}
+
+void *work(void *)
+{
+    risk_begins(START_RISK_MS);
+
+    while (!ending) {
+        if (!looked && !job_queued) {
+            job_queued = true;
+
+            if (((ExecutorAdd)hmimain::EXECUTOR_ADD)(executor, app, &listen_job, 0, job_runnable) == -1) {
+                job_queued = false;
+            }
+        }
+
+        timespec look = {LOOK_MS / 1000, LOOK_MS % 1000 * 1000000};
+        nanosleep(&look, 0);
+
+        if (risk_until && now_ms() > risk_until) {
+            risk_over();
+        }
+    }
+
+    return 0;
+}
+
+bool same_code()
+{
+    for (unsigned i = 0; i < sizeof hmimain::CODE / sizeof hmimain::CODE[0]; i++) {
+        const hmimain::Code &code = hmimain::CODE[i];
+
+        if (memcmp((const void *)code.address, code.bytes, sizeof code.bytes) != 0) {
+            return false;
+        }
+    }
+
+    return true;
+}
+
+void start()
+{
+    if (strikes() >= STRIKES_MAX) {
+        log_line("HmiMain ended twice soon after the plugin did something: off until it is installed again");
+        return;
+    }
+
+    if (!same_code()) {
+        log_line("not HmiMain B1107-501-1121A: off");
+        return;
+    }
+
+    char *unit = (char *)((Getter)hmimain::CURRENT_PROC_UNIT)();
+
+    if (!unit || *(unsigned long *)(unit + hmimain::EXECUTOR_OFFSET) != hmimain::EXECUTOR_VTABLE) {
+        log_line("no job queue on this thread: off");
+        return;
+    }
+
+    for (unsigned i = 0; i < sizeof job_methods / sizeof job_methods[0]; i++) {
+        job_methods[i] = &runnable_method;
+    }
+
+    job_runnable[0] = (unsigned long)job_methods;
+    executor = unit + hmimain::EXECUTOR_OFFSET;
+    pthread_attr_t attributes;
+    pthread_attr_init(&attributes);
+    pthread_attr_setstacksize(&attributes, THREAD_STACK);
+    worker_started = pthread_create(&worker, &attributes, &work, 0) == 0;
+    pthread_attr_destroy(&attributes);
+
+    if (!worker_started) {
+        log_line("no thread: off");
+    }
+}
+
+}
+
+extern "C" void *parkmenu_create(bmw::IDispatcher &dispatcher, const char *name, const bmw::Bundle &dependencies,
+                                 const bmw::Bundle &parameters)
+{
+    log_thread("create " PLUGIN_VERSION " built " __DATE__ " " __TIME__);
+    app = new bmw::PluginApp(dispatcher, bmw::BasicString<char>(name), dependencies, parameters);
+
+    if (!app) {
+        log_line("no memory for PluginApp");
+        return 0;
+    }
+
+    start();
+    return app;
+}
+
+// HmiMain only destroys a plugin when it ends itself, so the listeners stay registered.
+extern "C" void parkmenu_destroy(void *plugin)
+{
+    log_thread("destroy");
+    ending = true;
+
+    if (worker_started) {
+        pthread_join(worker, 0);
+    }
+
+    delete static_cast<bmw::PluginApp *>(plugin);
+    app = 0;
+}
+
+// HmiMain looks this object up by name after loading the library. The first
+// three words are left zero, as working third-party plugins leave them.
+extern "C" {
+
+struct PluginAppInfo {
+    unsigned reserved[3];
+    void *(*create)(bmw::IDispatcher &, const char *, const bmw::Bundle &, const bmw::Bundle &);
+    void (*destroy)(void *);
+};
+
+typedef char plugin_app_info_is_20_bytes[sizeof(PluginAppInfo) == 20 ? 1 : -1];
+
+PluginAppInfo pluginAppInfo = {{0, 0, 0}, &parkmenu_create, &parkmenu_destroy};
+}

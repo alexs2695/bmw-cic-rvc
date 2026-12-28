@@ -1,0 +1,132 @@
+# bmw-e60-parkmenu
+
+**An experiment.** The parking menu of later BMWs, with buttons for the camera,
+brightness, contrast, guide lines and distances, on an E60-generation car with
+the CIC head unit. The CIC's software for the E60 has had it all along; the car
+never opens it.
+
+![The parking menu beside the PDC's picture](docs/parkmenu.png)
+
+*The CIC's own software in an emulator, with this plugin. Not a photo of a car.*
+
+What works now: the car's own PDC, shown in that menu. It opens when the PDC
+switches on and closes when it switches off, as the car's own page does.
+
+What does not: **the buttons do nothing yet, and there is no camera picture.**
+Connecting a camera and coding it are up to you, for now without any help from
+this plugin.
+
+Use it at your own risk, and only if you can bring a CIC back on your own: keep
+the flash backup the stick makes, and have a way to write it back.
+
+## What the car needs
+
+- An E60, E61, E63 or E64 with factory PDC. Tried with four sensors front and
+  four rear.
+- A CIC with the HmiMain build `B1107-501-1121A`. On any other build the plugin
+  does nothing.
+- The coding below.
+
+## Coding
+
+All in the CIC:
+
+| Parameter | Value | What for |
+|---|---|---|
+| `REMOTE_HMI` | `aktiv` | Without it the CIC loads no plugins at all. |
+| `MACRO_L6_PARKMENU` | `aktiv` | The parking menu in place of the car's own PDC page. |
+| `MACRO_PDC` | `aktiv` | Is on already in a car with PDC. |
+
+**Install the plugin first, then code `MACRO_L6_PARKMENU`.** The CIC has either
+its own PDC page or this menu, never both. With the option coded and no plugin,
+nothing opens any more when the PDC switches on. To go back, code
+`nicht_aktiv`: the car's own page returns, with or without the plugin.
+
+Leave the CIC's gateway data as they are. Those of an E70 or E89 bring the
+menu's messages, but lack others that an E60 needs, its own PDC among them.
+
+The install stick only reads these options and writes them to `PRKLOG.TXT`; it
+changes no coding.
+
+## Install and remove
+
+1. Take a FAT32 stick (the CIC does not read exFAT) with at least 200 MB free.
+   Unpack `bmw-e60-parkmenu-0.1-install.zip` from the releases into its root:
+   `copie_scr.sh` and the folder `PRK` lie at the top.
+2. Start the car's electronics and wait until the CIC is fully up, then put the
+   stick in. The first time it copies the flash before anything else, which
+   takes minutes. The CIC restarts by itself when it is done; take the stick
+   out after that.
+3. Code the car, see above.
+4. Nothing opens? Put the stick in once more and look at `PRKLOG.TXT` and
+   `PRKPLUGIN.TXT` on it.
+
+To remove the plugin, code `MACRO_L6_PARKMENU` back first, then do the same with
+`bmw-e60-parkmenu-0.1-remove.zip`. Its `NOPARK.TXT` always wins: delete that
+file from the stick before you install again.
+
+`PRKBACKUP/fs0.img` on the stick is a copy of the whole flash, `/dev/fs0`
+(128 MB): with a programmer it restores the unit. It holds the car's data, the
+VIN among it, and BMW's software: keep it private.
+
+## Status
+
+**Never been in a car.** Tried on 2026-12-28 in an emulator that runs the CIC's
+own software:
+
+- With the same distances the car and the coloured fields are the same as on the
+  car's own page.
+- The menu closes with the PDC, and opens again the next time. Leaving it with
+  MENU while the PDC is on does no harm.
+- With `MACRO_L6_PARKMENU` off the plugin leaves everything alone, and the car's
+  own page opens as always.
+- Not tried: the PDC's beeps, and CarPlay on the screen while the PDC is on.
+
+Before it touches HmiMain, the plugin compares the code it uses with what it
+knows; if one byte differs, it does nothing. If HmiMain ends soon after the
+plugin did something, twice in a row, the plugin stays off until the stick
+installs another version; code `MACRO_L6_PARKMENU` back then to have the car's
+own page. Its log is `/mnt/hbdebug/parkmenu/plugin.log`.
+
+## How it works
+
+The menu lives on HmiMain's service object `CPxyCANDevicesParkingFunctions`
+(MOST block `C0`, instance 3). In later cars the CIC's gateway fills it from the
+bus; an E60's gateway has none of these messages. The plugin listens to the
+E60's PDC in `CPxyVehicle` and fills the functions itself, as their own message
+handlers do.
+
+| Function | Later cars, CAN | From the E60's |
+|---|---|---|
+| `C22` mode and request to show the menu | `3AF` | `24A`: PDC on or off |
+| `C06` which buttons can be used | `3AF` | all |
+| `C27` PDC status | `377` | `A0`, normal operation |
+| `C25` distances front, six fields | `365` | `1C2` bytes 4 to 7, in the middle four |
+| `C26` distances rear, six fields | `36D` | `1C2` bytes 0 to 3, in the middle four |
+
+For whoever wants to go on with the camera, read from the code and not tried:
+
+- The camera button sends `C05` (`3AE` in later cars). Guide lines and distances
+  change the camera's settings (`E2.674`, `38F`) and wait for the camera's status
+  first (`E2.675`, `39B`). An E60's gateway passes none of them on.
+- The picture is not HmiMain's business alone: a program in the CIC's boot image,
+  EarlyVideo, connects the camera and listens to `C22` itself. What this plugin
+  writes stays inside HmiMain.
+- EarlyVideo also has the camera's watchdog, option `VIDEO_WATCHDOG_REARVIEW`.
+
+## Build
+
+Needs the QNX Momentics 6.3.2 SDK (gcc 3.3.5 for SH4), installed for a Linux
+host, and Docker (on a Mac, Colima will do): the SDK's tools are 32-bit x86
+Linux programs and run in a `linux/386` container.
+
+```sh
+QNX=~/Documents/QNX/qnx632 ./build.sh
+stick/make-stick.sh /Volumes/STICK           # installs build/PRK
+stick/make-stick.sh /Volumes/STICK remove    # removes it
+```
+
+The plugin folder's name must not have more than three letters: HmiMain passes
+over longer ones.
+
+GPL-3.0, see `LICENSE`. Not affiliated with BMW.

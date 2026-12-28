@@ -1,0 +1,47 @@
+name: Something does not work, or you found something out
+description: The menu does not open, wrong distances, trouble with the stick, or news about the camera
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This is an experiment. The buttons and the camera picture do not work yet, that is known. For now only the HmiMain build `B1107-501-1121A` works; on any other build the plugin does nothing.
+
+        **This page is public. Attach only `PRKLOG.TXT` and `PRKPLUGIN.TXT`.** Never attach `PRKBACKUP`: it holds your car's data, the VIN among it, and BMW's software.
+  - type: input
+    id: car
+    attributes:
+      label: Car
+      description: Model and year.
+      placeholder: E61 530d, 2009
+    validations:
+      required: true
+  - type: checkboxes
+    id: coding
+    attributes:
+      label: Coding of the CIC
+      options:
+        - label: "`REMOTE_HMI` is active"
+        - label: "`MACRO_L6_PARKMENU` is active"
+        - label: "`MACRO_PDC` is active"
+  - type: input
+    id: camera
+    attributes:
+      label: Camera
+      description: Which one, how it is connected and what is coded for it; empty if there is none.
+  - type: input
+    id: others
+    attributes:
+      label: Other plugins on the CIC
+      description: CarPlay, tyre pressures, others; with their versions if you know them.
+  - type: textarea
+    id: screen
+    attributes:
+      label: What do you see?
+      description: What the CIC shows and what you expected. A photo helps; mind number plates.
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: PRKLOG.TXT and PRKPLUGIN.TXT
+      description: Put the install stick in once more after the problem, then drag both files from it into this field.
