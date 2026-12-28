@@ -75,8 +75,10 @@ VIN among it, and BMW's software: keep it private.
 
 ## Status
 
-**Never been in a car.** Tried on 2026-12-28 in an emulator that runs the CIC's
-own software:
+**One car so far,** on 2026-12-28, not ours: its owner reports that the menu
+opens and shows the distances, and that the buttons do nothing, as said above.
+
+Everything else was only tried in an emulator that runs the CIC's own software:
 
 - With the same distances the car and the coloured fields are the same as on the
   car's own page.
