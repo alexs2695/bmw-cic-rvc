@@ -64,7 +64,7 @@ The install stick only reads the first three options and writes them to
 ## Install and remove
 
 1. Take a FAT32 stick (the CIC does not read exFAT) with at least 200 MB free.
-   Unpack `bmw-e60-parkmenu-0.1-install.zip` from the releases into its root:
+   Unpack `bmw-e60-parkmenu-0.2-install.zip` from the releases into its root:
    `copie_scr.sh` and the folder `PRK` lie at the top.
 2. Switch the ignition on, better start the engine, and wait until the CIC is
    fully up. Then put the stick in. **Nothing shows on the screen, and the first
@@ -79,7 +79,7 @@ The install stick only reads the first three options and writes them to
    `PRKPLUGIN.TXT`.
 
 To remove the plugin, code `MACRO_L6_PARKMENU` back first, then do the same with
-`bmw-e60-parkmenu-0.1-remove.zip`. Its `NOPARK.TXT` always wins: delete that
+`bmw-e60-parkmenu-0.2-remove.zip`. Its `NOPARK.TXT` always wins: delete that
 file from the stick before you install again.
 
 `PRKBACKUP/fs0.img` on the stick is a copy of the whole flash, `/dev/fs0`
@@ -99,18 +99,28 @@ coded input and opens the window by itself.
 | `PDC_DIRECTION` | `vertikal` | The upright car beside the picture. |
 | `VIDEO_WATCHDOG_REARVIEW` | `nicht_aktiv` | It probably checks that a BMW camera's picture is not frozen. |
 
+![The menu in reverse, with the window for the camera](docs/parkmenu-camera.png)
+
+*In the emulator, in reverse. The window is black because the emulator has no
+signal on the video inputs.*
+
 The pins and the numbers were read from the software, not measured. A device that
 already shows on the TV input needs the number that `TV` has, if `RVC_CIC` offers
 it.
+
+If the window opens and stays empty, read the CIC's fault memory with a diagnosis
+program such as INPA, Tool32 (SGBD `CICR`) or ISTA. `C560`, `C561` and `C562` mean
+no video or sync signal on FBAS input 1, 2 and 3, so they should tell which
+input the CIC listens to.
 
 Guide lines and obstacle boxes are drawn by BMW's camera unit, so another camera's
 picture comes without them.
 
 ## Status
 
-**One car so far,** on 2026-12-28, not ours. Its owner reports that the menu opens
-and closes with the PDC, that the distances are right and on the right side, and
-that the PDC beeps. The buttons do nothing, as said above.
+**One car so far,** with version 0.1 on 2026-12-28, not ours. Its owner reports
+that the menu opens and closes with the PDC, that the distances are right and on
+the right side, and that the PDC beeps. The buttons do nothing, as said above.
 
 Everything else was only tried in an emulator that runs the CIC's own software:
 
@@ -120,7 +130,9 @@ Everything else was only tried in an emulator that runs the CIC's own software:
   MENU while the PDC is on does no harm.
 - With `MACRO_L6_PARKMENU` off the plugin leaves everything alone, and the car's
   own page opens as always.
-- Not tried: CarPlay on the screen while the PDC is on.
+- In reverse the camera's window opens, and it closes on forwards, with the PDC and
+  when leaving with MENU. With no camera coded nothing of it happens.
+- Not tried: a video signal, and CarPlay on the screen while the PDC is on.
 
 Before it touches HmiMain, the plugin compares the code it uses with what it
 knows; if one byte differs, it does nothing. If HmiMain ends soon after the

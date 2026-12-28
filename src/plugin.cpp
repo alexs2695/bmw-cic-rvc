@@ -15,7 +15,7 @@
 #include <time.h>
 #include <unistd.h>
 
-#define PLUGIN_VERSION "0.2-camera"
+#define PLUGIN_VERSION "0.2"
 
 using parkmenu::log_line;
 using parkmenu::log_thread;
