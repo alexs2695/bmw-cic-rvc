@@ -89,7 +89,7 @@ backup_flash() {
     fi
 
     mkdir -p "$USB/$BACKUP"
-    echo "copying /dev/fs0 to $BACKUP/fs0.img"
+    echo "copying /dev/fs0 to $BACKUP/fs0.img: takes minutes, leave the stick in until the unit restarts"
     flush
 
     # Through a temporary name, so an interrupted copy never counts as a backup.

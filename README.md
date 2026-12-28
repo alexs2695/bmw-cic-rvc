@@ -53,13 +53,17 @@ changes no coding.
 1. Take a FAT32 stick (the CIC does not read exFAT) with at least 200 MB free.
    Unpack `bmw-e60-parkmenu-0.1-install.zip` from the releases into its root:
    `copie_scr.sh` and the folder `PRK` lie at the top.
-2. Start the car's electronics and wait until the CIC is fully up, then put the
-   stick in. The first time it copies the flash before anything else, which
-   takes minutes. The CIC restarts by itself when it is done; take the stick
-   out after that.
+2. Switch the ignition on, better start the engine, and wait until the CIC is
+   fully up. Then put the stick in. **Nothing shows on the screen, and the first
+   time it takes minutes:** the stick copies the whole flash before it installs
+   anything. **Leave it in until the CIC restarts by itself**, and take it out
+   after that. Pulled out earlier, it has installed nothing.
 3. Code the car, see above.
-4. Nothing opens? Put the stick in once more and look at `PRKLOG.TXT` and
-   `PRKPLUGIN.TXT` on it.
+4. Nothing opens? Look at `PRKLOG.TXT` on the stick. It has to say
+   `installed ParkingMenu.so`. If it ends at `copying /dev/fs0`, the copy was
+   cut off and the plugin is not in the car: do step 2 again. If it is
+   installed, put the stick in once more, for the plugin's own log,
+   `PRKPLUGIN.TXT`.
 
 To remove the plugin, code `MACRO_L6_PARKMENU` back first, then do the same with
 `bmw-e60-parkmenu-0.1-remove.zip`. Its `NOPARK.TXT` always wins: delete that
