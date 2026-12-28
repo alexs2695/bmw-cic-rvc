@@ -15,7 +15,7 @@
 #include <time.h>
 #include <unistd.h>
 
-#define PLUGIN_VERSION "0.1"
+#define PLUGIN_VERSION "0.2-camera"
 
 using parkmenu::log_line;
 using parkmenu::log_thread;
@@ -36,6 +36,9 @@ const int PDC_ON = 1;
 const int ALL_BUTTONS = 0x1F;
 const int NORMAL_OPERATION = 0xA0;
 const int PDC_ONLY = 3;
+const int PDC_AND_CAMERA = 5;
+const int IN_REVERSE = 2;
+const unsigned char MIDDLE = 0x80;
 const unsigned char NO_SENSOR = 0xFF;
 const unsigned SENSORS = 4;
 
@@ -52,6 +55,19 @@ typedef void (*Job)(void *object, int, void *runnable);
 typedef int (*ExecutorAdd)(void *executor, void *object, Job job, int zero, void *runnable);
 typedef void (*RunnableMethod)(void *self);
 
+struct CameraStatus {
+    int display;
+    int boot_open;
+    int overlay;
+    unsigned char brightness;
+    unsigned char contrast;
+    int program;
+    int video_output;
+};
+
+const CameraStatus CAMERA_ON = {1, 0, 0, MIDDLE, MIDDLE, 0, 1};
+const CameraStatus CAMERA_OFF = {2, 0, 0, MIDDLE, MIDDLE, 0, 2};
+
 bmw::PluginApp *app;
 void *executor;
 RunnableMethod job_methods[12];
@@ -67,9 +83,12 @@ volatile long risk_until;
 // On HmiMain's thread only.
 unsigned long status_target[hmimain::DELEGATE_TARGET_WORDS];
 unsigned long distance_target[hmimain::DELEGATE_TARGET_WORDS];
+unsigned long gear_target[hmimain::DELEGATE_TARGET_WORDS];
 char *vehicle;
 char *functions;
+char *camera;
 bool shown;
+bool camera_shown;
 bool shown_before;
 
 int strikes()
@@ -115,9 +134,9 @@ bool has_value(char *property)
     return ((Valid)hmimain::PROPERTY_VALID)(property) != 0;
 }
 
-void fill(const hmimain::Member &member, const void *value, unsigned size)
+void fill(char *service, const hmimain::Member &member, const void *value, unsigned size)
 {
-    char *property = functions + member.offset;
+    char *property = service + member.offset;
     ((SetValid)hmimain::SET_VALID)(property, 0);
     memcpy(property + hmimain::VALUE, value, size);
     ((SetValid)hmimain::SET_VALID)(property, 1);
@@ -140,8 +159,29 @@ void fill_distances()
     memset(front, NO_SENSOR, sizeof front);
     memcpy(rear + 1, property + hmimain::DISTANCES, SENSORS);
     memcpy(front + 1, property + hmimain::DISTANCES + SENSORS, SENSORS);
-    fill(hmimain::DISTANCE_REAR, rear, sizeof rear);
-    fill(hmimain::DISTANCE_FRONT, front, sizeof front);
+    fill(functions, hmimain::DISTANCE_REAR, rear, sizeof rear);
+    fill(functions, hmimain::DISTANCE_FRONT, front, sizeof front);
+}
+
+bool in_reverse()
+{
+    char *property = vehicle + hmimain::REVERSE_GEAR.offset;
+    return camera && has_value(property) && *(int *)(property + hmimain::VALUE) == IN_REVERSE;
+}
+
+void show_camera(bool on)
+{
+    if (on == camera_shown) {
+        return;
+    }
+
+    if (on) {
+        risk_begins(MENU_RISK_MS);
+    }
+
+    camera_shown = on;
+    fill(camera, hmimain::CAMERA_STATUS, on ? &CAMERA_ON : &CAMERA_OFF, sizeof(CameraStatus));
+    log_line(on ? "reverse gear: the camera comes on" : "the camera goes off");
 }
 
 void show(bool on)
@@ -158,14 +198,16 @@ void show(bool on)
     shown = on;
 
     if (on) {
-        fill(hmimain::FUNCTIONS_AVAILABLE, &ALL_BUTTONS, sizeof ALL_BUTTONS);
-        fill(hmimain::FUNCTION_STATUS, &NORMAL_OPERATION, sizeof NORMAL_OPERATION);
+        fill(functions, hmimain::FUNCTIONS_AVAILABLE, &ALL_BUTTONS, sizeof ALL_BUTTONS);
+        fill(functions, hmimain::FUNCTION_STATUS, &NORMAL_OPERATION, sizeof NORMAL_OPERATION);
         fill_distances();
     }
 
-    const int mode[] = {PDC_ONLY, on};
-    fill(hmimain::ACTIVATION_MODE, mode, sizeof mode);
+    bool with_camera = on && in_reverse();
+    const int mode[] = {with_camera ? PDC_AND_CAMERA : PDC_ONLY, on};
+    fill(functions, hmimain::ACTIVATION_MODE, mode, sizeof mode);
     log_line(on ? "PDC on: the menu opens" : "PDC off: the menu closes");
+    show_camera(with_camera);
 }
 
 void on_status(void *, void *)
@@ -184,6 +226,15 @@ void on_distance(void *, void *)
     }
 }
 
+void on_gear(void *, void *)
+{
+    if (shown && in_reverse() != camera_shown) {
+        const int mode[] = {camera_shown ? PDC_ONLY : PDC_AND_CAMERA, 1};
+        fill(functions, hmimain::ACTIVATION_MODE, mode, sizeof mode);
+        show_camera(!camera_shown);
+    }
+}
+
 bool add_listener(const hmimain::Member &member, unsigned long *target, Callback callback)
 {
     ((NewTarget)hmimain::DELEGATE_TARGET)(target);
@@ -199,6 +250,40 @@ bool coded()
     snprintf(text, sizeof text, "coding: MACRO_L6_PARKMENU %s, MACRO_PDC %s", menu ? "on" : "off", pdc ? "on" : "off");
     log_line(text);
     return menu && pdc;
+}
+
+bool camera_coded()
+{
+    void *server = ((Getter)hmimain::VARIANT_SERVER)();
+    bool view = ((Feature)hmimain::CODED)(server, hmimain::MACRO_REARVIEW_AKTIV);
+    bool input = !((Feature)hmimain::CODED)(server, hmimain::RVC_CIC_WERT_255);
+    char text[100];
+    snprintf(text, sizeof text, "coding: MACRO_REARVIEW %s, RVC_CIC %s", view ? "on" : "off", input ? "an input" : "255");
+    log_line(text);
+    return view && input;
+}
+
+void listen_for_camera()
+{
+    if (!camera_coded()) {
+        log_line("no camera");
+        return;
+    }
+
+    char *service = ((Service)hmimain::CAMERA_SERVICE)(hmimain::CAMERA_INSTANCE);
+
+    if (!service || !is_member(service, hmimain::CAMERA_STATUS) || !is_member(vehicle, hmimain::REVERSE_GEAR)) {
+        log_line("the camera's service is not as expected: no camera");
+        return;
+    }
+
+    if (!add_listener(hmimain::REVERSE_GEAR, gear_target, &on_gear)) {
+        log_line("the gear's listener was refused: no camera");
+        return;
+    }
+
+    camera = service;
+    log_line("the camera comes on in reverse");
 }
 
 void listen()
@@ -226,6 +311,7 @@ void listen()
     }
 
     log_line("listening to the PDC");
+    listen_for_camera();
     on_status(0, 0);
 }
 

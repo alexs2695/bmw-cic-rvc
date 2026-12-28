@@ -25,11 +25,20 @@ const unsigned long VEHICLE_SERVICE = 0x08CC643C;
 const unsigned long PARKING_SERVICE = 0x08B8EB40;
 const unsigned PARKING_INSTANCE = 3;
 
+// CPxyCameraRearView *(2).
+const unsigned long CAMERA_SERVICE = 0x08B8C0D0;
+const unsigned CAMERA_INSTANCE = 2;
+
 // void *() and int (void *server, int feature): what the unit's coding switches on.
 const unsigned long VARIANT_SERVER = 0x0890BF7C;
 const unsigned long FEATURE = 0x089142C4;
 const int MACRO_PDC = 0x289C;
 const int MACRO_L6_PARKMENU = 0x289F;
+
+// int (void *server, int option): whether one option has one value.
+const unsigned long CODED = 0x0891424C;
+const int MACRO_REARVIEW_AKTIV = 0x480;
+const int RVC_CIC_WERT_255 = 0x41B;
 
 // CDelegateTarget(void *self), and int (void *property, void *target, callback, 0): non-zero when registered.
 const unsigned long DELEGATE_TARGET = 0x08201B38;
@@ -51,12 +60,18 @@ struct Member {
 const Member PDC_STATUS = {0x12A4, 0x092255F0};
 const Member PDC_DISTANCE = {0x1324, 0x092255AC};
 
+// CAN 0x3B0.
+const Member REVERSE_GEAR = {0x1074, 0x09225700};
+
 // CPxyCANDevicesParkingFunctions, which nothing fills on an E60.
 const Member FUNCTIONS_AVAILABLE = {0x738, 0x0920A7F4};
 const Member ACTIVATION_MODE = {0x7B8, 0x0920A7B0};
 const Member DISTANCE_FRONT = {0x83C, 0x0920A76C};
 const Member DISTANCE_REAR = {0x8C0, 0x0920A728};
 const Member FUNCTION_STATUS = {0x944, 0x0920A6E4};
+
+// CPxyCameraRearView, filled by the camera of later cars.
+const Member CAMERA_STATUS = {0x738, 0x0920A150};
 
 // In every property: the value and its two lists of listeners. PDC_DISTANCE has the eight distances at DISTANCES.
 const unsigned VALUE = 124;
@@ -79,6 +94,10 @@ const Code CODE[] = {
      {0xC6, 0x2F, 0xE6, 0x2F, 0x22, 0x4F, 0x0D, 0xC7, 0x0C, 0xDC, 0x0C, 0x3C, 0xF3, 0x6E, 0x43, 0x65}},
     {PARKING_SERVICE,
      {0xC6, 0x2F, 0xE6, 0x2F, 0x22, 0x4F, 0x0D, 0xC7, 0x0C, 0xDC, 0x0C, 0x3C, 0x43, 0x65, 0x14, 0x94}},
+    {CAMERA_SERVICE,
+     {0xC6, 0x2F, 0xE6, 0x2F, 0x22, 0x4F, 0x0D, 0xC7, 0x0C, 0xDC, 0x0C, 0x3C, 0x43, 0x65, 0x14, 0x94}},
+    {CODED,
+     {0xC6, 0x2F, 0xE6, 0x2F, 0x22, 0x4F, 0x06, 0xC7, 0x05, 0xDC, 0x0C, 0x3C, 0xF3, 0x6E, 0x05, 0xD1}},
     {VARIANT_SERVER,
      {0xC6, 0x2F, 0xE6, 0x2F, 0x22, 0x4F, 0x0D, 0xC7, 0x0C, 0xDC, 0x0C, 0x3C, 0x0C, 0xD1, 0x03, 0x01}},
     {FEATURE,

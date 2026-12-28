@@ -17,9 +17,11 @@ the middle. Photo by the car's owner.*
 What works now: the car's own PDC, shown in that menu. It opens when the PDC
 switches on and closes when it switches off, as the car's own page does.
 
-What does not: **the buttons do nothing yet, and there is no camera picture.**
-Connecting a camera and coding it are up to you, for now without any help from
-this plugin.
+New and **only tried in an emulator, without a video signal:** in reverse the menu
+opens a window for a rear view camera on one of the CIC's composite inputs. See
+"A camera" below. Whether a real camera's picture appears there is not known yet.
+
+What does not work: **the buttons do nothing yet.**
 
 Use it at your own risk, and only if you can bring a CIC back on your own: keep
 the flash backup the stick makes, and have a way to write it back.
@@ -84,6 +86,26 @@ file from the stick before you install again.
 (128 MB): with a programmer it restores the unit. It holds the car's data, the
 VIN among it, and BMW's software: keep it private.
 
+## A camera
+
+The CIC takes a composite signal (CVBS, called FBAS by BMW) on three inputs. In
+reverse the plugin tells HmiMain that a camera is there, and HmiMain connects the
+coded input and opens the window by itself.
+
+| Parameter | Value | What for |
+|---|---|---|
+| `MACRO_REARVIEW` | `aktiv` | The rear view camera. |
+| `RVC_CIC` | `wert_11`, `wert_12` or `wert_13` | The input, FBAS 1, 2 or 3: pin B4, B3 or B5 by the CIC's own configuration. `wert_255`, no camera, keeps the plugin as it was. |
+| `PDC_DIRECTION` | `vertikal` | The upright car beside the picture. |
+| `VIDEO_WATCHDOG_REARVIEW` | `nicht_aktiv` | It probably checks that a BMW camera's picture is not frozen. |
+
+The pins and the numbers were read from the software, not measured. A device that
+already shows on the TV input needs the number that `TV` has, if `RVC_CIC` offers
+it.
+
+Guide lines and obstacle boxes are drawn by BMW's camera unit, so another camera's
+picture comes without them.
+
 ## Status
 
 **One car so far,** on 2026-12-28, not ours. Its owner reports that the menu opens
@@ -122,15 +144,19 @@ handlers do.
 | `C25` distances front, six fields | `365` | `1C2` bytes 4 to 7, in the middle four |
 | `C26` distances rear, six fields | `36D` | `1C2` bytes 0 to 3, in the middle four |
 
-For whoever wants to go on with the camera, read from the code and not tried:
+The camera is a second service object, `CPxyCameraRearView` (block `E2`, instance
+2). In reverse (`3B0`) the plugin fills its status `E2.675` with "show the picture"
+and asks for mode 5, PDC and camera, in `C22`. HmiMain then connects source 3 to
+the front screen (`D7.060`) and starts the video (`D8.C01`).
+
+For whoever wants to go on with the buttons, read from the code and not tried:
 
 - The camera button sends `C05` (`3AE` in later cars). Guide lines and distances
   change the camera's settings (`E2.674`, `38F`) and wait for the camera's status
   first (`E2.675`, `39B`). An E60's gateway passes none of them on.
-- The picture is not HmiMain's business alone: a program in the CIC's boot image,
-  EarlyVideo, connects the camera and listens to `C22` itself. What this plugin
-  writes stays inside HmiMain.
-- EarlyVideo also has the camera's watchdog, option `VIDEO_WATCHDOG_REARVIEW`.
+- While the CIC starts, the camera's picture is the business of another program,
+  EarlyVideo. What this plugin writes stays inside HmiMain, so there is no picture
+  before the plugin runs.
 
 ## Build
 
