@@ -11,8 +11,8 @@ never opens it.
 
 ![The parking menu in a car](docs/first-car.jpg)
 
-*The first car it ran in, where the PDC's picture is coded upright. Photo by the
-car's owner.*
+*The first car it ran in, coded upright and with Top View, hence the empty car in
+the middle. Photo by the car's owner.*
 
 What works now: the car's own PDC, shown in that menu. It opens when the PDC
 switches on and closes when it switches off, as the car's own page does.
@@ -41,6 +41,12 @@ All in the CIC:
 | `REMOTE_HMI` | `aktiv` | Without it the CIC loads no plugins at all. |
 | `MACRO_L6_PARKMENU` | `aktiv` | The parking menu in place of the car's own PDC page. |
 | `MACRO_PDC` | `aktiv` | Is on already in a car with PDC. |
+| `MACRO_PDC_TOPVIEW` | `nicht_aktiv` | On, it keeps a place for side cameras, which these cars do not have. |
+| `PDC_DIRECTION` | as you like | `horizontal`: one car, lying. `vertikal`: upright, with a large picture of the end you are driving towards. |
+
+![The upright picture, forwards and in reverse](docs/parkmenu-upright.png)
+
+*`vertikal` in the emulator: above driving forwards, below in reverse.*
 
 **Install the plugin first, then code `MACRO_L6_PARKMENU`.** The CIC has either
 its own PDC page or this menu, never both. With the option coded and no plugin,
@@ -50,8 +56,8 @@ nothing opens any more when the PDC switches on. To go back, code
 Leave the CIC's gateway data as they are. Those of an E70 or E89 bring the
 menu's messages, but lack others that an E60 needs, its own PDC among them.
 
-The install stick only reads these options and writes them to `PRKLOG.TXT`; it
-changes no coding.
+The install stick only reads the first three options and writes them to
+`PRKLOG.TXT`; it changes no coding.
 
 ## Install and remove
 
@@ -80,8 +86,9 @@ VIN among it, and BMW's software: keep it private.
 
 ## Status
 
-**One car so far,** on 2026-12-28, not ours: its owner reports that the menu
-opens and shows the distances, and that the buttons do nothing, as said above.
+**One car so far,** on 2026-12-28, not ours. Its owner reports that the menu opens
+and closes with the PDC, that the distances are right and on the right side, and
+that the PDC beeps. The buttons do nothing, as said above.
 
 Everything else was only tried in an emulator that runs the CIC's own software:
 
@@ -91,7 +98,7 @@ Everything else was only tried in an emulator that runs the CIC's own software:
   MENU while the PDC is on does no harm.
 - With `MACRO_L6_PARKMENU` off the plugin leaves everything alone, and the car's
   own page opens as always.
-- Not tried: the PDC's beeps, and CarPlay on the screen while the PDC is on.
+- Not tried: CarPlay on the screen while the PDC is on.
 
 Before it touches HmiMain, the plugin compares the code it uses with what it
 knows; if one byte differs, it does nothing. If HmiMain ends soon after the
