@@ -17,10 +17,10 @@ the middle. Photo by the car's owner.*
 What works now: the car's own PDC, shown in that menu. It opens when the PDC
 switches on and closes when it switches off, as the car's own page does.
 
-New and **only tried in an emulator, without a video signal:** the menu opens a
+New, and **seen in one car, still without a video signal:** the menu opens a
 window for a rear view camera on one of the CIC's composite inputs, in reverse or
-with the camera button. Brightness and contrast work on that picture. See "A
-camera" below. Whether a real camera's picture appears there is not known yet.
+with the camera button. Brightness and contrast can be set. See "A camera" below.
+Whether a real camera's picture appears there is not known yet.
 
 What does not work: **the buttons for guide lines and distances.** They only send
 settings to BMW's own camera unit, which draws these lines itself.
@@ -122,10 +122,14 @@ picture comes without them.
 
 ## Status
 
-**One car so far,** with version 0.1 on 2026-12-28, not ours. Its owner reports
-that the menu opens and closes with the PDC, that the distances are right and on
-the right side, and that the PDC beeps. With 0.2 the plugin found the camera's coding there, but
-nobody put the car in reverse, so its window has not been seen in a car.
+**One car so far,** since 2026-12-28, not ours. Its owner reports:
+
+- 0.1: the menu opens and closes with the PDC, the distances are right and on the
+  right side, and the PDC beeps.
+- 0.3, on 2026-12-29: the camera's window opens with its button, and by itself in
+  reverse, also when the PDC was on before. It is black, as no camera is connected
+  yet. Brightness and contrast can be set, and the CIC keeps them. Guide lines and
+  distances do nothing, as described above.
 
 Everything else was only tried in an emulator that runs the CIC's own software:
 
