@@ -1,9 +1,9 @@
 # bmw-e60-parkmenu
 
-**An experiment.** The parking menu of later BMWs, with buttons for the camera,
-brightness, contrast, guide lines and distances, on an E60-generation car with
-the CIC head unit. The CIC's software for the E60 has had it all along; the car
-never opens it.
+The parking menu of later BMWs, with buttons for the camera, brightness, contrast,
+guide lines and distances, on an E60-generation car with the CIC head unit. The
+CIC's software for the E60 has had it all along; the car never opens it. **Works in
+one car so far;** what is tested and what is not is listed under "Status".
 
 ![The parking menu beside the PDC's picture](docs/parkmenu.png)
 
@@ -23,8 +23,9 @@ rear view camera on one of the CIC's composite inputs, in reverse or with the ca
 button. Brightness and contrast can be set. See "A camera" below. A real camera has
 not been tried yet.
 
-What does not work: **the buttons for guide lines and distances.** They only send
-settings to BMW's own camera unit, which draws these lines itself.
+What does not work: **the buttons for guide lines and distances.** They are meant for
+BMW's own camera units, such as the TRSVC, which draw these lines themselves. No such
+unit has been tried here.
 
 Use it at your own risk, and only if you can bring a CIC back on your own: keep
 the flash backup the stick makes, and have a way to write it back.
