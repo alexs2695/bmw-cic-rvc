@@ -9,18 +9,19 @@ never opens it.
 
 *The CIC's own software in an emulator, with this plugin. Not a photo of a car.*
 
-![The parking menu in a car](docs/first-car.jpg)
+![The parking menu with a live video signal in a car](docs/camera-video-car.jpg)
 
-*The first car it ran in, coded upright and with Top View, hence the empty car in
-the middle. Photo by the car's owner.*
+*Version 0.3 in the first car, with a live video signal in the camera's window. **It
+is not a camera yet,** but a Raspberry Pi on the CIC's video input. The distances are
+the car's own PDC. Photo by the car's owner.*
 
 What works now: the car's own PDC, shown in that menu. It opens when the PDC
 switches on and closes when it switches off, as the car's own page does.
 
-New, and **seen in one car, still without a video signal:** the menu opens a
-window for a rear view camera on one of the CIC's composite inputs, in reverse or
-with the camera button. Brightness and contrast can be set. See "A camera" below.
-Whether a real camera's picture appears there is not known yet.
+New, and **seen in one car with a live video signal:** the menu opens a window for a
+rear view camera on one of the CIC's composite inputs, in reverse or with the camera
+button. Brightness and contrast can be set. See "A camera" below. A real camera has
+not been tried yet.
 
 What does not work: **the buttons for guide lines and distances.** They only send
 settings to BMW's own camera unit, which draws these lines itself.
@@ -127,9 +128,10 @@ picture comes without them.
 - 0.1: the menu opens and closes with the PDC, the distances are right and on the
   right side, and the PDC beeps.
 - 0.3, on 2026-12-29: the camera's window opens with its button, and by itself in
-  reverse, also when the PDC was on before. It is black, as no camera is connected
-  yet. Brightness and contrast can be set, and the CIC keeps them. Guide lines and
-  distances do nothing, as described above.
+  reverse, also when the PDC was on before. The video of a Raspberry Pi shows in it,
+  with the PDC beside it. No camera is connected yet. Brightness and contrast can be
+  set, and the CIC keeps them. Guide lines and distances do nothing, as described
+  above.
 
 Everything else was only tried in an emulator that runs the CIC's own software:
 
@@ -144,7 +146,7 @@ Everything else was only tried in an emulator that runs the CIC's own software:
   Reversing brings a menu back that was left with MENU.
 - Brightness and contrast go to the CIC's own video unit.
 - With no camera coded nothing of it happens, and the camera button does nothing.
-- Not tried: a video signal, and CarPlay on the screen while the PDC is on.
+- Not tried: a real camera, and CarPlay on the screen while the PDC is on.
 
 Before it touches HmiMain, the plugin compares the code it uses with what it
 knows; if one byte differs, it does nothing. If HmiMain ends soon after the
