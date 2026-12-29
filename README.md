@@ -17,11 +17,13 @@ the middle. Photo by the car's owner.*
 What works now: the car's own PDC, shown in that menu. It opens when the PDC
 switches on and closes when it switches off, as the car's own page does.
 
-New and **only tried in an emulator, without a video signal:** in reverse the menu
-opens a window for a rear view camera on one of the CIC's composite inputs. See
-"A camera" below. Whether a real camera's picture appears there is not known yet.
+New and **only tried in an emulator, without a video signal:** the menu opens a
+window for a rear view camera on one of the CIC's composite inputs, in reverse or
+with the camera button. Brightness and contrast work on that picture. See "A
+camera" below. Whether a real camera's picture appears there is not known yet.
 
-What does not work: **the buttons do nothing yet.**
+What does not work: **the buttons for guide lines and distances.** They only send
+settings to BMW's own camera unit, which draws these lines itself.
 
 Use it at your own risk, and only if you can bring a CIC back on your own: keep
 the flash backup the stick makes, and have a way to write it back.
@@ -64,7 +66,7 @@ The install stick only reads the first three options and writes them to
 ## Install and remove
 
 1. Take a FAT32 stick (the CIC does not read exFAT) with at least 200 MB free.
-   Unpack `bmw-e60-parkmenu-0.2-install.zip` from the releases into its root:
+   Unpack `bmw-e60-parkmenu-0.3-install.zip` from the releases into its root:
    `copie_scr.sh` and the folder `PRK` lie at the top.
 2. Switch the ignition on, better start the engine, and wait until the CIC is
    fully up. Then put the stick in. **Nothing shows on the screen, and the first
@@ -79,7 +81,7 @@ The install stick only reads the first three options and writes them to
    `PRKPLUGIN.TXT`.
 
 To remove the plugin, code `MACRO_L6_PARKMENU` back first, then do the same with
-`bmw-e60-parkmenu-0.2-remove.zip`. Its `NOPARK.TXT` always wins: delete that
+`bmw-e60-parkmenu-0.3-remove.zip`. Its `NOPARK.TXT` always wins: delete that
 file from the stick before you install again.
 
 `PRKBACKUP/fs0.img` on the stick is a copy of the whole flash, `/dev/fs0`
@@ -89,8 +91,10 @@ VIN among it, and BMW's software: keep it private.
 ## A camera
 
 The CIC takes a composite signal (CVBS, called FBAS by BMW) on three inputs. In
-reverse the plugin tells HmiMain that a camera is there, and HmiMain connects the
-coded input and opens the window by itself.
+reverse, or when you press the camera button, the plugin tells HmiMain that a
+camera is there, and HmiMain connects the coded input and opens the window by
+itself. The button works in any gear while the PDC is on, so the input can be
+tried standing still.
 
 | Parameter | Value | What for |
 |---|---|---|
@@ -120,7 +124,8 @@ picture comes without them.
 
 **One car so far,** with version 0.1 on 2026-12-28, not ours. Its owner reports
 that the menu opens and closes with the PDC, that the distances are right and on
-the right side, and that the PDC beeps. The buttons do nothing, as said above.
+the right side, and that the PDC beeps. With 0.2 the plugin found the camera's coding there, but
+nobody put the car in reverse, so its window has not been seen in a car.
 
 Everything else was only tried in an emulator that runs the CIC's own software:
 
@@ -130,8 +135,11 @@ Everything else was only tried in an emulator that runs the CIC's own software:
   MENU while the PDC is on does no harm.
 - With `MACRO_L6_PARKMENU` off the plugin leaves everything alone, and the car's
   own page opens as always.
-- In reverse the camera's window opens, and it closes on forwards, with the PDC and
-  when leaving with MENU. With no camera coded nothing of it happens.
+- The camera's window opens in reverse, and it closes on forwards, with the PDC and
+  when leaving with MENU. The camera button opens and closes it at any time.
+  Reversing brings a menu back that was left with MENU.
+- Brightness and contrast go to the CIC's own video unit.
+- With no camera coded nothing of it happens, and the camera button does nothing.
 - Not tried: a video signal, and CarPlay on the screen while the PDC is on.
 
 Before it touches HmiMain, the plugin compares the code it uses with what it
@@ -157,15 +165,21 @@ handlers do.
 | `C26` distances rear, six fields | `36D` | `1C2` bytes 0 to 3, in the middle four |
 
 The camera is a second service object, `CPxyCameraRearView` (block `E2`, instance
-2). In reverse (`3B0`) the plugin fills its status `E2.675` with "show the picture"
-and asks for mode 5, PDC and camera, in `C22`. HmiMain then connects source 3 to
-the front screen (`D7.060`) and starts the video (`D8.C01`).
+2). In reverse the plugin fills its status `E2.675` with "show the picture" and
+asks for mode 5, PDC and camera, in `C22`. HmiMain then connects source 3 to the
+front screen (`D7.060`) and starts the video (`D8.C01`). Reverse is taken from
+`3B0` or `304`: a bus log of a car with an automatic gearbox has only the second.
 
-For whoever wants to go on with the buttons, read from the code and not tried:
+The camera button sends a request, `C05` (`3AE` in later cars): one byte that says
+activate or leave, one with the mode wanted. HmiMain drops it, because the module
+it is meant for is not in an E60's network. The plugin gives this one property a
+copy of its service object that counts as connected and hands the request to the
+plugin. Brightness and contrast are `D8.302` and `D8.303`, the CIC's own.
 
-- The camera button sends `C05` (`3AE` in later cars). Guide lines and distances
-  change the camera's settings (`E2.674`, `38F`) and wait for the camera's status
-  first (`E2.675`, `39B`). An E60's gateway passes none of them on.
+For whoever wants to go on:
+
+- Guide lines and distances only change the camera's settings (`E2.674`, `38F`),
+  which an E60's gateway does not pass on.
 - While the CIC starts, the camera's picture is the business of another program,
   EarlyVideo. What this plugin writes stays inside HmiMain, so there is no picture
   before the plugin runs.

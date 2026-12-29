@@ -60,10 +60,12 @@ struct Member {
 const Member PDC_STATUS = {0x12A4, 0x092255F0};
 const Member PDC_DISTANCE = {0x1324, 0x092255AC};
 
-// CAN 0x3B0.
+// CAN 0x3B0, and 0x304 of automatic gearboxes. A car may send only one of them; reverse is 2 in both.
 const Member REVERSE_GEAR = {0x1074, 0x09225700};
+const Member GEARBOX = {0xE74, 0x09225810};
 
 // CPxyCANDevicesParkingFunctions, which nothing fills on an E60.
+const Member REQUEST = {0x6C8, 0x0920A838};
 const Member FUNCTIONS_AVAILABLE = {0x738, 0x0920A7F4};
 const Member ACTIVATION_MODE = {0x7B8, 0x0920A7B0};
 const Member DISTANCE_FRONT = {0x83C, 0x0920A76C};
@@ -78,6 +80,26 @@ const unsigned VALUE = 124;
 const unsigned DISTANCES = 126;
 const unsigned LISTENERS = 80;
 const unsigned MORE_LISTENERS = 112;
+
+// How a property sends: it asks the service object it points to for its state, and calls its send method,
+// int (void *service, char *message), only when the state is ACTIVE. Else the message is dropped.
+const unsigned PROPERTY_SERVICE = 20;
+const unsigned SERVICE_WORDS = 25;
+const unsigned SERVICE_METHODS = 14;
+const unsigned SERVICE_SINK_WORD = 13;
+const unsigned SERVICE_STATE_WORD = 22;
+const unsigned long ACTIVE = 2;
+const unsigned SEND_METHOD = 6;
+
+// In a message: the function's number, and the payload with its length.
+const unsigned MESSAGE_FUNCTION = 6;
+const unsigned MESSAGE_DATA = 16;
+const unsigned MESSAGE_LENGTH = 24;
+
+// int (void *property, int activate, int mode), what the camera button calls, and int (void *property, void *message).
+const unsigned long PARKING_REQUEST = 0x08B8EC98;
+const unsigned long PROPERTY_SEND = 0x08D1A46C;
+const unsigned PARKING_REQUEST_FUNCTION = 0xC05;
 
 struct Code {
     unsigned long address;
@@ -96,6 +118,10 @@ const Code CODE[] = {
      {0xC6, 0x2F, 0xE6, 0x2F, 0x22, 0x4F, 0x0D, 0xC7, 0x0C, 0xDC, 0x0C, 0x3C, 0x43, 0x65, 0x14, 0x94}},
     {CAMERA_SERVICE,
      {0xC6, 0x2F, 0xE6, 0x2F, 0x22, 0x4F, 0x0D, 0xC7, 0x0C, 0xDC, 0x0C, 0x3C, 0x43, 0x65, 0x14, 0x94}},
+    {PARKING_REQUEST,
+     {0x86, 0x2F, 0x96, 0x2F, 0xA6, 0x2F, 0xC6, 0x2F, 0xE6, 0x2F, 0xCB, 0xFF, 0x22, 0x4F, 0x1D, 0xC7}},
+    {PROPERTY_SEND,
+     {0x86, 0x2F, 0x96, 0x2F, 0xC6, 0x2F, 0xE6, 0x2F, 0xCB, 0xFF, 0x22, 0x4F, 0x26, 0xC7, 0x26, 0xDC}},
     {CODED,
      {0xC6, 0x2F, 0xE6, 0x2F, 0x22, 0x4F, 0x06, 0xC7, 0x05, 0xDC, 0x0C, 0x3C, 0xF3, 0x6E, 0x05, 0xD1}},
     {VARIANT_SERVER,

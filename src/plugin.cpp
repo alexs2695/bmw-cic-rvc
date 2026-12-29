@@ -15,7 +15,7 @@
 #include <time.h>
 #include <unistd.h>
 
-#define PLUGIN_VERSION "0.2"
+#define PLUGIN_VERSION "0.3"
 
 using parkmenu::log_line;
 using parkmenu::log_thread;
@@ -38,6 +38,9 @@ const int NORMAL_OPERATION = 0xA0;
 const int PDC_ONLY = 3;
 const int PDC_AND_CAMERA = 5;
 const int IN_REVERSE = 2;
+const int NO_VALUE = -1;
+const int MODE_BITS = 0x07;
+const int LEAVE = 0;
 const unsigned char MIDDLE = 0x80;
 const unsigned char NO_SENSOR = 0xFF;
 const unsigned SENSORS = 4;
@@ -72,6 +75,7 @@ bmw::PluginApp *app;
 void *executor;
 RunnableMethod job_methods[12];
 unsigned long job_runnable[16];
+unsigned long request_runnable[16];
 
 pthread_t worker;
 bool worker_started;
@@ -84,11 +88,20 @@ volatile long risk_until;
 unsigned long status_target[hmimain::DELEGATE_TARGET_WORDS];
 unsigned long distance_target[hmimain::DELEGATE_TARGET_WORDS];
 unsigned long gear_target[hmimain::DELEGATE_TARGET_WORDS];
+unsigned long gearbox_target[hmimain::DELEGATE_TARGET_WORDS];
+unsigned long stand_in[hmimain::SERVICE_WORDS];
+unsigned long stand_in_methods[hmimain::SERVICE_METHODS];
 char *vehicle;
 char *functions;
 char *camera;
 bool shown;
 bool camera_shown;
+bool reverse;
+bool left;
+int logged_gear;
+int logged_gearbox;
+bool request_queued;
+int request;
 bool shown_before;
 
 int strikes()
@@ -163,10 +176,26 @@ void fill_distances()
     fill(functions, hmimain::DISTANCE_FRONT, front, sizeof front);
 }
 
+int vehicle_value(const hmimain::Member &member)
+{
+    char *property = vehicle + member.offset;
+    return has_value(property) ? *(int *)(property + hmimain::VALUE) : NO_VALUE;
+}
+
 bool in_reverse()
 {
-    char *property = vehicle + hmimain::REVERSE_GEAR.offset;
-    return camera && has_value(property) && *(int *)(property + hmimain::VALUE) == IN_REVERSE;
+    int gear = vehicle_value(hmimain::REVERSE_GEAR);
+    int gearbox = vehicle_value(hmimain::GEARBOX);
+
+    if (gear != logged_gear || gearbox != logged_gearbox) {
+        char text[60];
+        snprintf(text, sizeof text, "gear: 3B0 %d, 304 %d", gear, gearbox);
+        log_line(text);
+        logged_gear = gear;
+        logged_gearbox = gearbox;
+    }
+
+    return gear == IN_REVERSE || gearbox == IN_REVERSE;
 }
 
 void show_camera(bool on)
@@ -181,7 +210,22 @@ void show_camera(bool on)
 
     camera_shown = on;
     fill(camera, hmimain::CAMERA_STATUS, on ? &CAMERA_ON : &CAMERA_OFF, sizeof(CameraStatus));
-    log_line(on ? "reverse gear: the camera comes on" : "the camera goes off");
+    log_line(on ? "the camera comes on" : "the camera goes off");
+}
+
+void open_menu(bool with_camera)
+{
+    left = false;
+    const int mode[] = {with_camera ? PDC_AND_CAMERA : PDC_ONLY, 1};
+    fill(functions, hmimain::ACTIVATION_MODE, mode, sizeof mode);
+    show_camera(with_camera);
+}
+
+void close_menu()
+{
+    const int mode[] = {PDC_ONLY, 0};
+    fill(functions, hmimain::ACTIVATION_MODE, mode, sizeof mode);
+    show_camera(false);
 }
 
 void show(bool on)
@@ -196,18 +240,18 @@ void show(bool on)
     }
 
     shown = on;
+    log_line(on ? "PDC on: the menu opens" : "PDC off: the menu closes");
 
-    if (on) {
-        fill(functions, hmimain::FUNCTIONS_AVAILABLE, &ALL_BUTTONS, sizeof ALL_BUTTONS);
-        fill(functions, hmimain::FUNCTION_STATUS, &NORMAL_OPERATION, sizeof NORMAL_OPERATION);
-        fill_distances();
+    if (!on) {
+        close_menu();
+        return;
     }
 
-    bool with_camera = on && in_reverse();
-    const int mode[] = {with_camera ? PDC_AND_CAMERA : PDC_ONLY, on};
-    fill(functions, hmimain::ACTIVATION_MODE, mode, sizeof mode);
-    log_line(on ? "PDC on: the menu opens" : "PDC off: the menu closes");
-    show_camera(with_camera);
+    fill(functions, hmimain::FUNCTIONS_AVAILABLE, &ALL_BUTTONS, sizeof ALL_BUTTONS);
+    fill(functions, hmimain::FUNCTION_STATUS, &NORMAL_OPERATION, sizeof NORMAL_OPERATION);
+    fill_distances();
+    reverse = camera && in_reverse();
+    open_menu(reverse);
 }
 
 void on_status(void *, void *)
@@ -228,11 +272,77 @@ void on_distance(void *, void *)
 
 void on_gear(void *, void *)
 {
-    if (shown && in_reverse() != camera_shown) {
-        const int mode[] = {camera_shown ? PDC_ONLY : PDC_AND_CAMERA, 1};
-        fill(functions, hmimain::ACTIVATION_MODE, mode, sizeof mode);
-        show_camera(!camera_shown);
+    if (!shown || in_reverse() == reverse) {
+        return;
     }
+
+    reverse = !reverse;
+
+    // A menu the driver has left comes back for reversing only.
+    if (reverse || !left) {
+        open_menu(reverse);
+    }
+}
+
+void request_job(void *, int, void *)
+{
+    request_queued = false;
+
+    if (!shown) {
+        return;
+    }
+
+    if (request == LEAVE) {
+        log_line("the driver left the menu");
+        left = true;
+        close_menu();
+        return;
+    }
+
+    log_line("the camera button");
+    open_menu(request == PDC_AND_CAMERA);
+}
+
+// Called inside the button's own handler, so the menu changes only after that.
+int on_request(void *, char *message)
+{
+    const unsigned char *data = *(unsigned char **)(message + hmimain::MESSAGE_DATA);
+
+    if (*(unsigned short *)(message + hmimain::MESSAGE_FUNCTION) != hmimain::PARKING_REQUEST_FUNCTION || !data ||
+        *(unsigned *)(message + hmimain::MESSAGE_LENGTH) < 2) {
+        return 1;
+    }
+
+    request = data[0] ? data[1] & MODE_BITS : LEAVE;
+
+    if (!request_queued) {
+        request_queued = ((ExecutorAdd)hmimain::EXECUTOR_ADD)(executor, app, &request_job, 0, request_runnable) != -1;
+    }
+
+    return 1;
+}
+
+// No module of an E60 takes the menu's requests, so HmiMain drops them. This one property gets a copy of its
+// service object that is active and sends to on_request; the service itself stays as it is.
+bool take_requests()
+{
+    if (!is_member(functions, hmimain::REQUEST)) {
+        return false;
+    }
+
+    char **service = (char **)(functions + hmimain::REQUEST.offset + hmimain::PROPERTY_SERVICE);
+
+    if (*service != functions || !((unsigned long *)functions)[hmimain::SERVICE_SINK_WORD]) {
+        return false;
+    }
+
+    memcpy(stand_in, functions, sizeof stand_in);
+    memcpy(stand_in_methods, *(void **)functions, sizeof stand_in_methods);
+    stand_in_methods[hmimain::SEND_METHOD] = (unsigned long)&on_request;
+    stand_in[0] = (unsigned long)stand_in_methods;
+    stand_in[hmimain::SERVICE_STATE_WORD] = hmimain::ACTIVE;
+    *service = (char *)stand_in;
+    return true;
 }
 
 bool add_listener(const hmimain::Member &member, unsigned long *target, Callback callback)
@@ -272,18 +382,21 @@ void listen_for_camera()
 
     char *service = ((Service)hmimain::CAMERA_SERVICE)(hmimain::CAMERA_INSTANCE);
 
-    if (!service || !is_member(service, hmimain::CAMERA_STATUS) || !is_member(vehicle, hmimain::REVERSE_GEAR)) {
+    if (!service || !is_member(service, hmimain::CAMERA_STATUS) || !is_member(vehicle, hmimain::REVERSE_GEAR) ||
+        !is_member(vehicle, hmimain::GEARBOX)) {
         log_line("the camera's service is not as expected: no camera");
         return;
     }
 
-    if (!add_listener(hmimain::REVERSE_GEAR, gear_target, &on_gear)) {
-        log_line("the gear's listener was refused: no camera");
+    if (!add_listener(hmimain::REVERSE_GEAR, gear_target, &on_gear) ||
+        !add_listener(hmimain::GEARBOX, gearbox_target, &on_gear)) {
+        log_line("a gear listener was refused: no camera");
         return;
     }
 
     camera = service;
-    log_line("the camera comes on in reverse");
+    log_line(take_requests() ? "the camera comes on in reverse and with its button"
+                             : "the camera comes on in reverse, its button does nothing");
 }
 
 void listen()
@@ -390,6 +503,7 @@ void start()
     }
 
     job_runnable[0] = (unsigned long)job_methods;
+    request_runnable[0] = (unsigned long)job_methods;
     executor = unit + hmimain::EXECUTOR_OFFSET;
     pthread_attr_t attributes;
     pthread_attr_init(&attributes);
