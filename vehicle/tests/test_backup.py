@@ -21,10 +21,17 @@ class Backup(unittest.TestCase):
             image.write_bytes(data)
             with self.assertRaises(ValueError):
                 check(folder, 9, 2, 4, digest)
-            (folder / "OK.TXT").write_text(f"1019C Build 91\nFS0.IMG bytes=9 crc32={zlib.crc32(data):08x}\n")
+            checksum = zlib.crc32(bytes(120))
+            (folder / "OK.TXT").write_text(
+                f"1019C Build 91\nFS0.IMG bytes=9 crc32={zlib.crc32(data):08x}\n"
+                f"HMI.BIN crc32={checksum:08x}\nEXBOX.BIN crc32={checksum:08x}\n")
             self.assertEqual(check(folder, 9, 2, 4, digest), hashlib.sha256(data).hexdigest())
             with self.assertRaises(ValueError):
                 check(folder, 9, 2, 4, "0"*64)
+            (folder / "EXBOX.BIN").write_bytes(b"a" * 120)
+            with self.assertRaises(ValueError):
+                check(folder, 9, 2, 4, digest)
+            (folder / "EXBOX.BIN").write_bytes(bytes(120))
             for blob in (data[:-1], data[:-1] + b"m", data + b"x"):
                 image.write_bytes(blob)
                 with self.assertRaises(ValueError):
