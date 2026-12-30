@@ -1,0 +1,148 @@
+"""Black-box installer tests on a disposable disk tree, never live mount points."""
+import os
+from pathlib import Path
+import subprocess
+import tempfile
+import unittest
+import zlib
+
+HERE = Path(__file__).resolve().parents[1]
+DATA = bytes(range(256)) * 1024
+NAMES = ["E91.OWN", "ParkingMenu.so", "ParkingMenu.xml", "ParkingMenu.manifest"]
+
+
+class USBTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.build = tempfile.TemporaryDirectory()
+        work = Path(cls.build.name)
+        cls.exe = work / "installer"
+        items = []
+        for i, name in enumerate(NAMES):
+            blob = ("test%d" % i).encode()
+            items.append('{"%s", (const unsigned char *)"%s", 5, %du}' %
+                         (name, blob.decode(), zlib.crc32(blob)))
+        (work / "payload.h").write_text(
+            "#define IMAGE_SIZE 262144u\n#define HMI_START 1024u\n#define HMI_SIZE 8192u\n"
+            "#define HMI_CRC %du\nstatic const struct asset files[] = {%s};\n" %
+            (zlib.crc32(DATA[1024:9216]), ", ".join(items)))
+        subprocess.run(["cc", "-Wall", "-Wextra", "-Werror", "-std=gnu99",
+                        "-DE91_REHEARSAL", "-I", str(work), str(HERE / "installer.c"),
+                        "-o", str(cls.exe), "-lz", *os.getenv("TEST_FLAGS", "").split()], check=True)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.build.cleanup()
+
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name)
+        self.base = self.root / "mnt/EFS_RO/Hmi/data/ro/Plugins"
+        self.dst = self.base / "PRK"
+        self.usb = self.root / "usb"
+        self.dev = self.root / "dev/fs0"
+        self.ram = self.root / "dev/shmem"
+        for directory in (self.base / "CPL", self.usb, self.ram, self.root / "mnt/hbdebug"):
+            directory.mkdir(parents=True)
+        self.dev.write_bytes(DATA)
+        self.other = self.base / "CPL/keep"
+        self.other.write_text("unchanged")
+
+    def invoke(self, action, ok=True, fault=""):
+        result = subprocess.run([self.exe, "usb", action], cwd=self.root, text=True,
+                                capture_output=True, env=dict(os.environ, E91_FAULT=fault))
+        self.assertEqual(result.returncode == 0, ok, result.stdout + result.stderr)
+        self.assertGreaterEqual(result.returncode, 0)
+        self.assertEqual(self.other.read_text(), "unchanged")
+        self.assertFalse((self.root / "RW").exists())
+        return result.stdout
+
+    def test_roundtrip(self):
+        self.invoke("install")
+        self.assertEqual(sorted(os.listdir(self.dst)), sorted(NAMES))
+        backup, = self.usb.glob("SAVE/*/FS0.IMG")
+        self.assertEqual(backup.read_bytes(), DATA)
+        self.assertTrue((backup.parent / "OK.TXT").is_file())
+        self.invoke("install")
+        self.assertEqual(len(list(self.usb.glob("SAVE/*/FS0.IMG"))), 1)
+        self.invoke("remove")
+        self.invoke("remove")
+        self.assertFalse(self.dst.exists())
+        self.assertEqual(backup.read_bytes(), DATA)
+        self.assertEqual(self.dev.read_bytes(), DATA)
+        self.invoke("install")
+        self.assertEqual(len(list(self.usb.glob("SAVE/*/FS0.IMG"))), 2)
+
+    def test_preflight_bad_firmware_and_size(self):
+        for blob in (DATA[:-1], DATA+b"X", DATA[:4100]+b"z"+DATA[4101:]):
+            self.dev.write_bytes(blob)
+            self.invoke("install", False)
+            self.assertFalse(self.dst.exists())
+            self.assertFalse(list(self.usb.glob("SAVE/*/OK.TXT")))
+
+    def test_unrelated_or_modified(self):
+        self.dst.mkdir()
+        (self.dst / NAMES[1]).write_text("existing")
+        for action in ("install", "remove"):
+            self.invoke(action, False)
+            self.assertEqual((self.dst / NAMES[1]).read_text(), "existing")
+
+    def test_foreign_file_no_delete(self):
+        self.invoke("install")
+        (self.dst / "extra").write_text("other")
+        self.invoke("remove", False)
+        self.assertTrue((self.dst / NAMES[-1]).exists())
+        (self.dst / "extra").unlink()
+        (self.dst / NAMES[1]).write_text("wrong")
+        self.invoke("remove", False)
+        self.assertTrue((self.dst / NAMES[-1]).exists())
+
+    def test_symlink(self):
+        self.dst.symlink_to(self.base / "CPL")
+        self.invoke("install", False)
+        self.invoke("remove", False)
+
+    def test_backup_only_and_collection(self):
+        self.invoke("backup")
+        self.assertFalse(self.dst.exists())
+        self.assertTrue(list(self.usb.glob("SAVE/*/OK.TXT")))
+        self.invoke("logs", False)
+        (self.ram / "e91prk.log").write_text("sample")
+        self.invoke("logs")
+        self.invoke("logs")
+        logs = list(self.usb.glob("LOG*/PARK.TXT"))
+        self.assertEqual(len(logs), 2)
+        self.assertEqual(logs[0].read_text(), "sample")
+        self.assertFalse(self.dst.exists())
+
+    def test_abort_before_and_during_writes(self):
+        for fault in ("no-space", "readback", "backup-write", "no-flash-space", "mount",
+                      "write0", "write1", "write2", "write3", "verify", "remount-once"):
+            with self.subTest(fault=fault):
+                if fault == "remount-once":
+                    self.invoke("install", True, fault)
+                    self.invoke("remove")
+                else:
+                    self.invoke("install", False, fault)
+                self.assertFalse(self.dst.exists())
+                if fault in ("no-space", "readback", "backup-write"):
+                    self.assertFalse(list(self.usb.glob("SAVE/*/OK.TXT")))
+
+    def test_interrupted_removal_and_no_old_backup_required(self):
+        self.invoke("install")
+        (self.dst / NAMES[-1]).unlink()
+        (self.usb / "SAVE").rename(self.root / "saved")
+        self.invoke("install", False)
+        self.invoke("remove")
+        self.assertFalse(self.dst.exists())
+
+    def test_usb_corruption_and_bad_command(self):
+        (self.usb / "SAVE").write_text("occupied")
+        self.invoke("install", False)
+        self.invoke("unknown", False)
+        self.assertFalse(self.dst.exists())
+
+
+if __name__ == "__main__":
+    unittest.main()
