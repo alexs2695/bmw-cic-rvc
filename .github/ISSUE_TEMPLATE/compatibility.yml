@@ -1,0 +1,57 @@
+name: CIC compatibility report / CIC-Variante melden
+description: Help identify a new vehicle or firmware combination. / Hilf uns, eine weitere CIC-Variante einzuordnen.
+labels:
+  - area/compatibility
+body:
+  - type: markdown
+    attributes:
+      value: |
+        English and German are welcome. Use existing records. An unknown build is fine.
+        Bitte nur vorhandene Angaben verwenden. Auch ein unbekannter Build hilft.
+        **Keep VINs, firmware, backups, raw logs and coding files private.** Keine VIN, Firmware, Sicherungen, Rohprotokolle oder Codierdateien anhängen.
+  - type: input
+    id: vehicle
+    attributes:
+      label: Vehicle, year and market / Baureihe, Baujahr und Markt
+      placeholder: E91, 2010, Europe
+    validations:
+      required: true
+  - type: input
+    id: firmware
+    attributes:
+      label: HmiMain, build and revision / HmiMain, Build und Revision
+      description: Use the exact identifier from an existing report or write unknown. / Kennung aus einem vorhandenen Bericht oder unbekannt.
+      placeholder: B1009-500-1019C Build 91, revision 41787
+    validations:
+      required: true
+  - type: textarea
+    id: equipment
+    attributes:
+      label: Equipment / Ausstattung
+      description: PDC layout and button, camera signal, input and plugins if known. / PDC, Taste, Kamerasignal, Eingang und vorhandene Plugins, soweit bekannt.
+      placeholder: Four front and four rear sensors, PDC button, camera output unknown
+    validations:
+      required: true
+  - type: dropdown
+    id: evidence
+    attributes:
+      label: Environment / Testumgebung
+      options:
+        - Existing version report only / Nur vorhandener Versionsbericht
+        - Emulator / Emulator
+        - CIC bench / Prüfstand
+        - Vehicle / Fahrzeug
+    validations:
+      required: true
+  - type: textarea
+    id: observations
+    attributes:
+      label: Observations and open questions / Beobachtungen und offene Fragen
+      description: What works and what remains untested? Include the plugin version if available. / Was funktioniert, was ist offen? Falls bekannt, Plugin-Version angeben.
+  - type: checkboxes
+    id: testing
+    attributes:
+      label: Optional help / Freiwillige Unterstützung
+      options:
+        - label: I can help with a bench test. / Ich kann beim Prüfstandtest helfen.
+        - label: I can check the simulator. / Ich kann die Simulation testen.
