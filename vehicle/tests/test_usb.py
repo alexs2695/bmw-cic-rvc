@@ -46,6 +46,10 @@ class USBTest(unittest.TestCase):
         for directory in (self.base / "CPL", self.usb, self.ram, self.root / "mnt/hbdebug"):
             directory.mkdir(parents=True)
         self.dev.write_bytes(DATA)
+        self.coding = self.root / "dev/eeprom/Coding/Cod_Master"
+        self.coding.mkdir(parents=True)
+        (self.coding / "HMI").write_bytes(b"\x00"*19 + b"\x08" + b"\x00"*100)
+        (self.coding / "ExBox").write_bytes(b"\x04" + bytes(119))
         self.other = self.base / "CPL/keep"
         self.other.write_text("unchanged")
 
@@ -57,6 +61,35 @@ class USBTest(unittest.TestCase):
         self.assertEqual(self.other.read_text(), "unchanged")
         self.assertFalse((self.root / "RW").exists())
         return result.stdout
+
+    def test_coding_and_crash_history(self):
+        (self.coding / "HMI").write_bytes(bytes(120))
+        self.invoke("install", False)
+        self.assertFalse(self.dst.exists())
+        self.invoke("backup")
+        path, = self.usb.glob("SAVE/*/HMI.BIN")
+        self.assertEqual(path.read_bytes(), bytes(120))
+        self.assertEqual((path.parent / "EXBOX.BIN").read_bytes(), (self.coding / "ExBox").read_bytes())
+        (self.coding / "HMI").write_bytes(bytes([8])*120)
+        strikes = self.root / "mnt/hbdebug/e91prk-05.strikes"
+        strikes.write_bytes(b"unrelated")
+        self.invoke("install", False)
+        self.assertEqual(strikes.read_bytes(), b"unrelated")
+        strikes.unlink()
+        self.invoke("install")
+        strikes.write_bytes(b"xx")
+        self.invoke("remove")
+        self.assertFalse(strikes.exists())
+
+    def test_reversal_preserves_non_owned_data(self):
+        self.invoke("install")
+        original = (self.coding / "HMI").read_bytes()
+        (self.coding / "ExBox").unlink()
+        strikes = self.root / "mnt/hbdebug/e91prk-05.strikes"
+        strikes.write_bytes(b"new unrelated records")
+        self.invoke("remove")
+        self.assertEqual((self.coding / "HMI").read_bytes(), original)
+        self.assertEqual(strikes.read_bytes(), b"new unrelated records")
 
     def test_roundtrip(self):
         self.invoke("install")
@@ -94,6 +127,7 @@ class USBTest(unittest.TestCase):
         self.invoke("remove", False)
         self.assertTrue((self.dst / NAMES[-1]).exists())
         (self.dst / "extra").unlink()
+        (self.dst / NAMES[1]).chmod(0o600)
         (self.dst / NAMES[1]).write_text("wrong")
         self.invoke("remove", False)
         self.assertTrue((self.dst / NAMES[-1]).exists())
