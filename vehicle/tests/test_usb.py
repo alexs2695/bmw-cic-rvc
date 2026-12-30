@@ -49,7 +49,7 @@ class USBTest(unittest.TestCase):
         self.coding = self.root / "dev/eeprom/Coding/Cod_Master"
         self.coding.mkdir(parents=True)
         (self.coding / "HMI").write_bytes(b"\x00"*19 + b"\x08" + b"\x00"*100)
-        (self.coding / "ExBox").write_bytes(b"\x04" + bytes(119))
+        (self.coding / "ExBox").write_bytes(b"\x04" + bytes(5) + b"\xff" + bytes(17) + b"\xa8" + bytes(95))
         self.other = self.base / "CPL/keep"
         self.other.write_text("unchanged")
 
@@ -87,9 +87,96 @@ class USBTest(unittest.TestCase):
         (self.coding / "ExBox").unlink()
         strikes = self.root / "mnt/hbdebug/e91prk-05.strikes"
         strikes.write_bytes(b"new unrelated records")
-        self.invoke("remove")
+        self.invoke("remove", False)
+        self.assertTrue(self.dst.exists())
         self.assertEqual((self.coding / "HMI").read_bytes(), original)
         self.assertEqual(strikes.read_bytes(), b"new unrelated records")
+
+    def ready(self):
+        (self.ram / "e91prk.ready").write_bytes(b"1019C-car 0.6 stock\n")
+
+    def test_coding_roundtrip(self):
+        original = (self.coding / "ExBox").read_bytes()
+        self.invoke("install")
+        self.assertEqual((self.coding / "ExBox").read_bytes(), original)
+        self.invoke("activate", False)
+        self.ready()
+        self.invoke("activate")
+        active = bytearray(original)
+        active[0], active[6], active[22], active[24] = 0x24, 11, 0x10, 0x28
+        self.assertEqual((self.coding / "ExBox").read_bytes(), active)
+        self.invoke("activate")
+        self.invoke("remove")
+        self.assertEqual((self.coding / "ExBox").read_bytes(), original)
+        self.assertFalse(self.dst.exists())
+        self.assertFalse((self.root / "mnt/hbdebug/e91prk-06.orig").exists())
+        self.assertEqual(len(list(self.usb.glob("SAVE/*/OK.TXT"))), 1)
+
+    def test_missing_or_changed_backup_blocks_activation(self):
+        self.invoke("install")
+        self.ready()
+        original = (self.coding / "ExBox").read_bytes()
+        backup, = self.usb.glob("SAVE/*/EXBOX.BIN")
+        backup.write_bytes(bytes(120))
+        self.invoke("activate", False)
+        self.assertEqual((self.coding / "ExBox").read_bytes(), original)
+        self.invoke("remove")
+        self.assertFalse(self.dst.exists())
+
+    def test_unrelated_coding_change_and_partial_recovery(self):
+        self.invoke("install")
+        self.ready()
+        original = (self.coding / "ExBox").read_bytes()
+        self.invoke("activate")
+        changed = bytearray((self.coding / "ExBox").read_bytes())
+        changed[70] ^= 0x01
+        (self.coding / "ExBox").write_bytes(changed)
+        self.invoke("remove", False)
+        self.assertEqual((self.coding / "ExBox").read_bytes(), changed)
+        self.assertTrue(self.dst.exists())
+        changed[70] ^= 0x01
+        changed[0] = original[0]
+        (self.coding / "ExBox").write_bytes(changed)
+        self.invoke("remove")
+        self.assertEqual((self.coding / "ExBox").read_bytes(), original)
+        self.assertFalse(self.dst.exists())
+
+    def test_interrupted_activation(self):
+        self.invoke("install")
+        self.ready()
+        original = (self.coding / "ExBox").read_bytes()
+        for fault in ("coding0", "coding1", "coding2", "coding3", "coding-readback"):
+            self.invoke("activate", False, fault)
+            self.assertEqual((self.coding / "ExBox").read_bytes(), original)
+            self.assertTrue(self.dst.exists())
+
+    def test_interrupted_restoration_keeps_plugin(self):
+        self.invoke("install")
+        self.ready()
+        self.invoke("activate")
+        self.invoke("remove", False, "restore1")
+        self.assertTrue(self.dst.exists())
+        self.assertEqual((self.coding / "ExBox").read_bytes()[0] & 0x20, 0)
+        self.invoke("remove")
+        self.assertFalse(self.dst.exists())
+
+    def test_other_sensor_layout_and_already_coded(self):
+        for byte, value in ((24, 0x30), (0, 0x2c), (6, 14), (22, 16)):
+            stock = bytearray((self.coding / "ExBox").read_bytes())
+            altered = stock.copy()
+            altered[byte] = value
+            (self.coding / "ExBox").write_bytes(altered)
+            self.invoke("install", False)
+            self.assertFalse(self.dst.exists())
+            (self.coding / "ExBox").write_bytes(stock)
+
+    def test_missing_journal_blocks_removal(self):
+        self.invoke("install")
+        self.ready()
+        self.invoke("activate")
+        (self.root / "mnt/hbdebug/e91prk-06.orig").unlink()
+        self.invoke("remove", False)
+        self.assertTrue(self.dst.exists())
 
     def test_roundtrip(self):
         self.invoke("install")
