@@ -4,7 +4,18 @@
 // E60's does not. The plugin listens to the PDC in CPxyVehicle and fills those functions the way their
 // own message handlers do: the value, the valid flag, the listeners. HmiMain does the rest.
 #include "framework.h"
+#if defined(E91_QEMU_1019C) && defined(E91_CAR_1019C)
+#error Select one E91 target
+#endif
+#if defined(E91_QEMU_1019C) || defined(E91_CAR_1019C)
+#include "hmimain_1019c.h"
+#else
 #include "hmimain.h"
+#endif
+#ifdef E91_QEMU_1019C
+#include "trajectory.h"
+#include "lab_frame.h"
+#endif
 #include "log.h"
 
 #include <fcntl.h>
@@ -15,7 +26,13 @@
 #include <time.h>
 #include <unistd.h>
 
+#ifdef E91_QEMU_1019C
+#define PLUGIN_VERSION "0.4-e91-1019c-gf"
+#elif defined(E91_CAR_1019C)
+#define PLUGIN_VERSION "1019C-car 0.5"
+#else
 #define PLUGIN_VERSION "0.3"
+#endif
 
 using parkmenu::log_line;
 using parkmenu::log_thread;
@@ -27,7 +44,11 @@ const unsigned THREAD_STACK = 65536;
 const long LOOK_MS = 1000;
 
 // One letter for each time HmiMain ended soon after something risky; two switch the plugin off.
+#ifdef E91_CAR_1019C
+const char STRIKES_FILE[] = "/mnt/hbdebug/e91prk-05.strikes";
+#else
 const char STRIKES_FILE[] = "/mnt/hbdebug/parkmenu/strikes";
+#endif
 const int STRIKES_MAX = 2;
 const long START_RISK_MS = 20000;
 const long MENU_RISK_MS = 10000;
@@ -198,6 +219,46 @@ bool in_reverse()
     return gear == IN_REVERSE || gearbox == IN_REVERSE;
 }
 
+#ifdef E91_QEMU_1019C
+unsigned long steering_target[hmimain::DELEGATE_TARGET_WORDS];
+bool lines_lab;
+uint32_t camera_since;
+typedef char MatchingSamples[SAMPLES == trajectory::STEPS + 1 ? 1 : -1];
+
+void publish_lab(const char *file, const void *data, unsigned length)
+{
+    int fd = open(file, O_WRONLY | O_CREAT, 0600);
+    if (fd < 0 || write(fd, data, length) != (int)length)
+        log_line("lab output failed");
+    if (fd >= 0) close(fd);
+}
+
+void on_steering(void *, void *)
+{
+    // Only the lab sender sets this tag. Real-car units and sign are unverified.
+    char *p = vehicle + hmimain::STEERING.offset;
+    if (!has_value(p) || *(unsigned short *)(p + 124) != 0x9191) return;
+    const int angle = *(short *)(p + 126);
+    const int sequence = *(short *)(p + 132);
+    const bool valid = *(int *)(p + 128) == 1 && angle >= -trajectory::LIMIT && angle <= trajectory::LIMIT;
+    track out;
+    memset(&out, 0, sizeof out);
+    out.sequence = out.end = sequence;
+    out.time_ms = now_ms();
+    out.angle = angle;
+    out.valid = valid;
+    for (int i = 0; valid && i < SAMPLES; ++i) {
+        trajectory::Pixel l = trajectory::corner(angle, -1, i);
+        trajectory::Pixel r = trajectory::corner(angle, 1, i);
+        out.xy[i][0] = l.x;
+        out.xy[i][1] = l.y;
+        out.xy[i][2] = r.x;
+        out.xy[i][3] = r.y;
+    }
+    publish_lab(TRACK_FILE, &out, sizeof out);
+}
+#endif
+
 void show_camera(bool on)
 {
     if (on == camera_shown) {
@@ -209,6 +270,12 @@ void show_camera(bool on)
     }
 
     camera_shown = on;
+#ifdef E91_QEMU_1019C
+    if (lines_lab) {
+        if (on) camera_since = now_ms();
+        publish_lab(VIDEO_FILE, on ? "1" : "0", 1);
+    }
+#endif
     fill(camera, hmimain::CAMERA_STATUS, on ? &CAMERA_ON : &CAMERA_OFF, sizeof(CameraStatus));
     log_line(on ? "the camera comes on" : "the camera goes off");
 }
@@ -395,18 +462,44 @@ void listen_for_camera()
     }
 
     camera = service;
+#ifdef E91_QEMU_1019C
+    lines_lab = access("/usr/bin/e91-video", X_OK) == 0;
+    if (lines_lab) {
+        if (is_member(vehicle, hmimain::STEERING) &&
+            add_listener(hmimain::STEERING, steering_target, &on_steering))
+            log_line("E91 steering listener ready");
+        else
+            log_line("E91 steering unavailable");
+    }
+#endif
     log_line(take_requests() ? "the camera comes on in reverse and with its button"
                              : "the camera comes on in reverse, its button does nothing");
 }
 
+#ifdef E91_CAR_1019C
+#include "../vehicle/observe.inc"
+#endif
+
 void listen()
 {
+#ifdef E91_CAR_1019C
+    vehicle = ((Service)hmimain::VEHICLE_SERVICE)(0);
+    if (!vehicle || !observe()) {
+        log_line("1019C vehicle service incomplete, parking disabled");
+        return;
+    }
+#endif
     if (!coded()) {
+#ifdef E91_CAR_1019C
+        log_line("observe only, original parking display unchanged");
+#endif
         log_line("the car's own PDC page is used: off");
         return;
     }
 
+#ifndef E91_CAR_1019C
     vehicle = ((Service)hmimain::VEHICLE_SERVICE)(0);
+#endif
     functions = ((Service)hmimain::PARKING_SERVICE)(hmimain::PARKING_INSTANCE);
 
     if (!vehicle || !functions || !is_member(vehicle, hmimain::PDC_STATUS) ||
@@ -435,6 +528,20 @@ void listen_job(void *, int, void *)
         listen();
     }
 
+#ifdef E91_QEMU_1019C
+    // Run in the HMI executor, like the gear and PDC callbacks.
+    const uint32_t now = now_ms();
+    if (lines_lab && camera_shown && now - camera_since > 1600) {
+        uint32_t stamp;
+        int fd = open(HEALTH_FILE, O_RDONLY);
+        const bool ok = fd >= 0 && read(fd, &stamp, sizeof stamp) == sizeof stamp;
+        if (fd >= 0) close(fd);
+        if (!ok || (uint32_t)now_ms() - stamp > 1600) {
+            log_line("E91 video timeout, PDC fallback");
+            open_menu(false);
+        }
+    }
+#endif
     job_queued = false;
 }
 
@@ -447,7 +554,12 @@ void *work(void *)
     risk_begins(START_RISK_MS);
 
     while (!ending) {
-        if (!looked && !job_queued) {
+#ifdef E91_QEMU_1019C
+        const bool monitor_video = true;
+#else
+        const bool monitor_video = false;
+#endif
+        if ((monitor_video || !looked) && !job_queued) {
             job_queued = true;
 
             if (((ExecutorAdd)hmimain::EXECUTOR_ADD)(executor, app, &listen_job, 0, job_runnable) == -1) {
@@ -481,13 +593,20 @@ bool same_code()
 
 void start()
 {
+#ifdef E91_QEMU_1019C
+    if (access("/etc/parkmenu-e91-lab", F_OK) || access("/usr/bin/fake-mtp", F_OK) ||
+        access("/usr/sbin/unit-trip", F_OK)) {
+        log_line("E91 QEMU image required: off");
+        return;
+    }
+#endif
     if (strikes() >= STRIKES_MAX) {
         log_line("HmiMain ended twice soon after the plugin did something: off until it is installed again");
         return;
     }
 
     if (!same_code()) {
-        log_line("not HmiMain B1107-501-1121A: off");
+        log_line("HmiMain signature mismatch: off");
         return;
     }
 
@@ -521,7 +640,11 @@ void start()
 extern "C" void *parkmenu_create(bmw::IDispatcher &dispatcher, const char *name, const bmw::Bundle &dependencies,
                                  const bmw::Bundle &parameters)
 {
+#ifdef E91_CAR_1019C
+    log_thread("create " PLUGIN_VERSION);
+#else
     log_thread("create " PLUGIN_VERSION " built " __DATE__ " " __TIME__);
+#endif
     app = new bmw::PluginApp(dispatcher, bmw::BasicString<char>(name), dependencies, parameters);
 
     if (!app) {

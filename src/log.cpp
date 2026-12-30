@@ -10,7 +10,12 @@
 
 namespace {
 
+#ifdef E91_CAR_1019C
+// A session log in RAM keeps high-rate telemetry off the disk and flash.
+const char LOG_FILE[] = "/dev/shmem/e91prk.log";
+#else
 const char LOG_FILE[] = "/mnt/hbdebug/parkmenu/plugin.log";
+#endif
 const unsigned HELD_LOG_SIZE = 2048;
 
 pthread_mutex_t log_lock = PTHREAD_MUTEX_INITIALIZER;
@@ -43,8 +48,19 @@ void log_line(const char *text)
     }
 
     pthread_mutex_lock(&log_lock);
+#ifdef E91_CAR_1019C
+    struct stat size;
+    if (stat(LOG_FILE, &size) == 0 && size.st_size >= 128 * 1024) {
+        // Keep a single bounded session. No vehicle identifiers or audio.
+        int fresh = open(LOG_FILE, O_WRONLY | O_TRUNC);
+        if (fresh >= 0) close(fresh);
+        else { pthread_mutex_unlock(&log_lock); return; }
+    }
+    int fd = open(LOG_FILE, O_WRONLY | O_APPEND | O_CREAT, 0600);
+#else
     mkdir(LOG_DIR, 0755);
     int fd = open(LOG_FILE, O_WRONLY | O_APPEND | O_CREAT, 0644);
+#endif
     bool written = false;
 
     if (fd >= 0) {

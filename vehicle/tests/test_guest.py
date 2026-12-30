@@ -20,7 +20,7 @@ def rehearsal(client):
     cmd = f"/bin/mkdir -p {root} && cd {root} && "
     setup = ("/bin/mkdir -p usb dev/shmem dev/eeprom/Coding/Cod_Master mnt/hbdebug "
              "mnt/EFS_RO/Hmi/data/ro/Plugins && "
-             "/bin/ln -s /usr/Hmi/bin/HmiMain dev/fs0 && "
+             "/bin/ln -s /usr/bin/vfixture dev/fs0 && "
              "/bin/cp /etc/coding/HMI dev/eeprom/Coding/Cod_Master/HMI && "
              "/bin/cp /etc/coding/ExBox dev/eeprom/Coding/Cod_Master/ExBox && "
              "/bin/cp /dev/shmem/e91prk.log dev/shmem/e91prk.log && "
@@ -38,6 +38,12 @@ def rehearsal(client):
     done = client.sh(cmd + "/mnt/EFS_RO/opt/bin/cmp -s dev/fs0 usb/SAVE/B0001/FS0.IMG && "
                      "test ! -d mnt/EFS_RO/Hmi/data/ro/Plugins/PRK && echo verified", timeout=60)
     assert 'verified' in done, done
+    probe = ("/bin/mkdir -p usb/E91 && /bin/cp /usr/bin/vrehearse usb/E91/MAINT && "
+             "echo fixture > usb/E91/READY.TXT && /bin/ksh /usr/bin/vscript ; "
+             "/bin/cat usb/RESULT.TXT")
+    result = client.sh(cmd + probe, timeout=30)
+    print("QNX launcher", result)
+    assert "DONE logs" in result and "LOG0002" in result, result
 
 
 def run(active):
@@ -56,6 +62,15 @@ def run(active):
             coding = park.KIT / "inputs/etc/coding/ExBox"
             (work / "ExBox").write_bytes(coding.read_bytes())
         if not active:
+            launcher = (ROOT / "vehicle/launcher.sh").read_text()
+            launcher = launcher.replace("/fs/usb0", "usb").replace("@ACTION@", "logs")
+            launcher = launcher.replace("@TOKEN@", "fixture").replace("@SHORT@", "fixture")
+            (work / "vscript").write_text(launcher)
+            spec["files"].append({"path": "usr/bin/vscript", "mode": "0o555",
+                                  "src": str(work / "vscript")})
+            # The normal /usr/Hmi path is hidden by the guest's data mount.
+            spec["files"].append({"path": "usr/bin/vfixture", "mode": "0o444",
+                                  "src": str(park.KIT / "inputs/usr/Hmi/bin/HmiMain")})
             spec["files"].append({"path": "usr/bin/vrehearse", "mode": "0o555",
                                   "src": str(ROOT / "vehicle/out/REHEARSE")})
         plan.write_text(json.dumps(spec))
