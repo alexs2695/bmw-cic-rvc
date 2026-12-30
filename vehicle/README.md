@@ -1,15 +1,17 @@
 # Parkmenü 1019C-car 0.5
 
-Fahrzeugkandidat für den lokalen E91, bislang ausschließlich offline und in QEMU getestet. [Anleitung und Rückweg](../../BMW-E91-Parkmenue-1019C/0.5/README.md) und [Testnachweise](TESTS.md).
+Fahrzeugkandidat für den lokalen E91, bislang ausschließlich offline und in QEMU getestet. [Anleitung und Rückweg](../docs/e91/usb.de.md) und [Testnachweise](TESTS.md).
 
 ## Build
 
-Im Stammverzeichnis von `bmw-e91-parkmenu` auf dem eingerichteten Mac mit laufender Lima-Build-VM `bmw-cic` ausführen.
+Die Werkzeuge erwarten das lokal eingerichtete QNX-SDK 6.3.2, das Container-Image `bmw-cic-sh4-sdk:qnx632` und die eigenen 1019C-Bibliotheken im Profil `E91-K10185A`. Die [Laboranleitung](../docs/e91/lab.de.md) beschreibt den Aufbau.
+
+Im Stammverzeichnis des Projekts auf dem eingerichteten Mac mit laufender Lima-Build-VM `bmw-cic` ausführen.
 
 ```sh
 /bin/zsh -f vehicle/build.sh
 python3 -I vehicle/pack.py
-export SDKROOT=/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.4.sdk
+export SDKROOT="$(xcrun --sdk macosx --show-sdk-path)"
 python3 vehicle/tests/test_usb.py
 python3 vehicle/tests/test_backup.py
 python3 vehicle/tests/test_media.py

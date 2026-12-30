@@ -1,47 +1,36 @@
-name: Something does not work, or you found something out
-description: The menu does not open, wrong distances, trouble with the stick, or news about the camera
+name: CIC retrofit test or problem
+description: Report a compatibility result, display problem or installer issue
 body:
   - type: markdown
     attributes:
-      value: |
-        This is an experiment. The buttons and the camera picture do not work yet, that is known. For now only the HmiMain build `B1107-501-1121A` works; on any other build the plugin does nothing.
-
-        **This page is public. Attach only `PRKLOG.TXT` and `PRKPLUGIN.TXT`.** Never attach `PRKBACKUP`: it holds your car's data, the VIN among it, and BMW's software.
+      value: Keep backups, VINs, firmware, raw logs and coding files private. Use short, redacted excerpts.
   - type: input
-    id: car
+    id: target
     attributes:
-      label: Car
-      description: Model and year.
-      placeholder: E61 530d, 2009
+      label: Vehicle series and HmiMain build
+      placeholder: E91, B1009-500-1019C, Build 91
     validations:
       required: true
-  - type: checkboxes
-    id: coding
+  - type: dropdown
+    id: environment
     attributes:
-      label: Coding of the CIC
+      label: Test environment
       options:
-        - label: "`REMOTE_HMI` is active"
-        - label: "`MACRO_L6_PARKMENU` is active"
-        - label: "`MACRO_PDC` is active"
-  - type: input
-    id: camera
-    attributes:
-      label: Camera
-      description: Which one, how it is connected and what is coded for it; empty if there is none.
-  - type: input
-    id: others
-    attributes:
-      label: Other plugins on the CIC
-      description: CarPlay, tyre pressures, others; with their versions if you know them.
-  - type: textarea
-    id: screen
-    attributes:
-      label: What do you see?
-      description: What the CIC shows and what you expected. A photo helps; mind number plates.
+        - Host test
+        - QEMU
+        - CIC bench
+        - Vehicle
     validations:
       required: true
   - type: textarea
-    id: logs
+    id: steps
     attributes:
-      label: PRKLOG.TXT and PRKPLUGIN.TXT
-      description: Put the install stick in once more after the problem, then drag both files from it into this field.
+      label: Plugin version, steps, expected result and actual result
+      description: Include the PDC layout and camera signal if relevant.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Redacted diagnostic excerpt or USB result
+      description: Include the last status line and any recovery steps taken.
