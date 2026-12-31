@@ -107,6 +107,50 @@ static void text(int x, int y, int scale, unsigned color, const char *s)
     }
 }
 
+#ifdef E91_MENU_EN
+static const char *const labels[] = {
+    "Create backup", "Install plugin", "Code camera",
+    "Save diagnostics", "Roll back", "Close"
+};
+static const char *const status_text[] = {
+    "CIC version not recognised", "Check requirements", "Ready to install",
+    "Plugin installed", "Plugin running", "Camera coded", "Rollback required"
+};
+static const char *const help[][3] = {
+    {"Save and verify the original data", "on the USB drive.", "CIC settings stay unchanged."},
+    {"The installer creates a backup", "before installation. Restart CIC", "and check the parking sensors."},
+    {"Check PDC first. Keep the backup", "on this USB drive.", "Restart the CIC after coding."},
+    {"Save the current parking log", "to the USB drive.", "CIC settings stay unchanged."},
+    {"Restore the original coding", "and remove the parking plugin.", "Then restart the CIC."},
+    {"Return to the BMW menu.", "", ""}
+};
+static const char *const success[] = {
+    "Backup verified", "Plugin installed", "Camera coded",
+    "Diagnostics saved", "Rollback complete"
+};
+static const char title_text[] = "Rear-view camera";
+static const char locked_text[] = "This action is locked.";
+static const char restart_text[] = "Restart CIC and check PDC.";
+static const char reinsert_text[] = "Then reinsert the USB drive.";
+static const char turn_text[] = "Turn to navigate";
+static const char select_text[] = "Press to select";
+static const char back_text[] = "Back";
+static const char confirm_text[] = "Confirm";
+static const char question_text[] = "Proceed?";
+static const char keep_usb_text[] = "Keep the USB drive connected.";
+static const char turn_press_text[] = "Turn and press the controller.";
+static const char wait_text[] = "Please wait. Keep the USB drive connected.";
+static const char keep_power_text[] = "Keep the CIC powered on.";
+static const char aborted_text[] = "Operation stopped";
+static const char check_log_text[] = "Check RESULT.TXT on the USB drive.";
+static const char fix_error_text[] = "Resolve the error before continuing.";
+static const char save_folder_text[] = "See the SAVE folder on the USB drive.";
+static const char log_folder_text[] = "See the LOG folder on the USB drive.";
+static const char unplug_text[] = "Remove the USB drive and restart the CIC.";
+static const char check_camera_text[] = "Check the camera while stationary.";
+static const char check_pdc_text[] = "Check parking sensors and warning tones.";
+static const char close_text[] = "Press to close";
+#else
 static const char *const labels[] = {
     "Sicherung erstellen", "Plugin installieren", "Kamera codieren",
     "Diagnose speichern", "Rückbau", "Schließen"
@@ -127,6 +171,29 @@ static const char *const success[] = {
     "Sicherung geprüft", "Plugin installiert", "Kamera codiert",
     "Diagnose gespeichert", "Rückbau abgeschlossen"
 };
+static const char title_text[] = "Rückfahrkamera";
+static const char locked_text[] = "Diese Aktion ist gesperrt.";
+static const char restart_text[] = "CIC neu starten und PDC prüfen.";
+static const char reinsert_text[] = "Dann den Stick erneut einstecken.";
+static const char turn_text[] = "Drehen zum Navigieren";
+static const char select_text[] = "Drücken zum Auswählen";
+static const char back_text[] = "Zurück";
+static const char confirm_text[] = "Bestätigen";
+static const char question_text[] = "Aktion ausführen?";
+static const char keep_usb_text[] = "Stick eingesteckt lassen.";
+static const char turn_press_text[] = "Drehen und drücken.";
+static const char wait_text[] = "Bitte warten. Stick eingesteckt lassen.";
+static const char keep_power_text[] = "CIC eingeschaltet lassen.";
+static const char aborted_text[] = "Vorgang abgebrochen";
+static const char check_log_text[] = "RESULT.TXT auf dem Stick prüfen.";
+static const char fix_error_text[] = "Vor dem nächsten Schritt den Fehler klären.";
+static const char save_folder_text[] = "Siehe Ordner SAVE";
+static const char log_folder_text[] = "Siehe Ordner LOG auf dem Stick";
+static const char unplug_text[] = "Stick abziehen und CIC neu starten.";
+static const char check_camera_text[] = "Kamerabild im Stand prüfen.";
+static const char check_pdc_text[] = "Einparkhilfe und Warntöne prüfen.";
+static const char close_text[] = "Drücken zum Schließen";
+#endif
 
 static void choice(int y, int selected, int enabled, const char *label)
 {
@@ -142,7 +209,7 @@ static void draw(const struct menu *menu)
     int enabled = permitted(menu, a);
     rect(0, 0, WIDTH, HEIGHT, BASE);
     rect(44, 26, 6, 40, HIGHLIGHT);
-    text(70, 28, 5, TEXT, "Rückfahrkamera");
+    text(70, 28, 5, TEXT, title_text);
     text(660, 36, 3, DIM, "CIC 1019C / Build 91");
     rect(44, 86, 1192, 2, PANEL);
     if (menu->page == SELECT) {
@@ -153,41 +220,40 @@ static void draw(const struct menu *menu)
             for (int i = 0; i < 3; i++)
                 text(660, 194 + i * 39, 3, TEXT, help[a][i]);
         } else {
-            text(660, 194, 3, ALERT, "Diese Aktion ist gesperrt.");
+            text(660, 194, 3, ALERT, locked_text);
             if (a == ACTIVATE && menu->status == INSTALLED) {
-                text(660, 233, 3, TEXT, "CIC neu starten und PDC prüfen.");
-                text(660, 272, 3, TEXT, "Dann den Stick erneut einstecken.");
+                text(660, 233, 3, TEXT, restart_text);
+                text(660, 272, 3, TEXT, reinsert_text);
             }
         }
-        text(660, 387, 3, DIM, "Drehen zum Navigieren");
-        text(660, 426, 3, DIM, "Drücken zum Auswählen");
+        text(660, 387, 3, DIM, turn_text);
+        text(660, 426, 3, DIM, select_text);
     } else if (menu->page == CONFIRM) {
         text(44, 130, 4, TEXT, labels[a]);
-        choice(212, !menu->confirm, 1, "Zurück");
-        choice(266, menu->confirm, 1, "Bestätigen");
-        text(660, 131, 4, ALERT, "Aktion ausführen?");
+        choice(212, !menu->confirm, 1, back_text);
+        choice(266, menu->confirm, 1, confirm_text);
+        text(660, 131, 4, ALERT, question_text);
         for (int i = 0; i < 3; i++)
             text(660, 194 + i * 39, 3, TEXT, help[a][i]);
-        text(660, 387, 3, DIM, "Stick eingesteckt lassen.");
-        text(660, 426, 3, DIM, "Drehen und drücken.");
+        text(660, 387, 3, DIM, keep_usb_text);
+        text(660, 426, 3, DIM, turn_press_text);
     } else if (menu->page == WORKING) {
         text(44, 154, 5, TEXT, labels[a]);
-        text(44, 252, 4, HIGHLIGHT, "Bitte warten. Stick eingesteckt lassen.");
-        text(44, 321, 3, DIM, "CIC eingeschaltet lassen.");
+        text(44, 252, 4, HIGHLIGHT, wait_text);
+        text(44, 321, 3, DIM, keep_power_text);
     } else {
         int ok = menu->page == SUCCESS;
-        text(44, 154, 5, ok ? HIGHLIGHT : ALERT, ok ? success[a] : "Vorgang abgebrochen");
+        text(44, 154, 5, ok ? HIGHLIGHT : ALERT, ok ? success[a] : aborted_text);
         if (!ok) {
-            text(44, 244, 4, TEXT, "RESULT.TXT auf dem Stick prüfen.");
-            text(44, 300, 3, DIM, "Vor dem nächsten Schritt den Fehler klären.");
+            text(44, 244, 4, TEXT, check_log_text);
+            text(44, 300, 3, DIM, fix_error_text);
         } else if (a == BACKUP || a == LOGS) {
-            text(44, 244, 4, TEXT, a == BACKUP ? "Siehe Ordner SAVE" : "Siehe Ordner LOG auf dem Stick");
+            text(44, 244, 4, TEXT, a == BACKUP ? save_folder_text : log_folder_text);
         } else {
-            text(44, 244, 4, TEXT, "Stick abziehen und CIC neu starten.");
-            text(44, 300, 3, DIM, a == ACTIVATE ? "Kamerabild im Stand prüfen." :
-                                              "Einparkhilfe und Warntöne prüfen.");
+            text(44, 244, 4, TEXT, unplug_text);
+            text(44, 300, 3, DIM, a == ACTIVATE ? check_camera_text : check_pdc_text);
         }
-        text(44, 413, 3, DIM, "Drücken zum Schließen");
+        text(44, 413, 3, DIM, close_text);
     }
 }
 

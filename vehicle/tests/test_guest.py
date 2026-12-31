@@ -1,4 +1,4 @@
-"""Exercise the actual car binary twice with the local ephemeral 1019C image."""
+"""Exercise both USB menus and the active park view on ephemeral E91 images."""
 from pathlib import Path
 import json
 import zipfile
@@ -146,7 +146,7 @@ def rehearsal(client):
     print("PASS menu rollback, original coding verified")
 
 
-def run(active):
+def run(active, language="DE"):
     with tempfile.TemporaryDirectory(prefix="vtest-", dir=park.BASE) as directory:
         work = Path(directory)
         plan = work / "lab.json"
@@ -166,8 +166,7 @@ def run(active):
             stock = bytearray(coding.read_bytes())
             stock[24] = 0xa8
             (work / "ExBox").write_bytes(stock)
-        if not active:
-            archive, = (ROOT / "vehicle/out/media").glob("*.zip")
+            archive, = (ROOT / "vehicle/out/media").glob(f"*-{language}.zip")
             with zipfile.ZipFile(archive) as z:
                 (work / "encoded").write_bytes(z.read("copie_scr.sh"))
                 (work / "vtoken").write_bytes(z.read("E91/START.TXT"))
@@ -182,8 +181,9 @@ def run(active):
             # The normal /usr/Hmi path is hidden by the guest's data mount.
             spec["files"].append({"path": "usr/bin/vfixture", "mode": "0o444",
                                   "src": str(park.KIT / "inputs/usr/Hmi/bin/HmiMain")})
+            helper = "REHEARSE-EN" if language == "EN" else "REHEARSE"
             spec["files"].append({"path": "usr/bin/vrehearse", "mode": "0o555",
-                                  "src": str(ROOT / "vehicle/out/REHEARSE")})
+                                  "src": str(ROOT / "vehicle/out" / helper)})
         plan.write_text(json.dumps(spec))
         subprocess.run([sys.executable, "-I", park.EMU / "emulator/image/mkifs.py",
                         plan, image], check=True)
@@ -226,7 +226,7 @@ def run(active):
                 assert "Stock PDC observer ready for activation" in report
                 rehearsal(client)
             assert client.status()["resets"] == 0
-            print("PASS", unit)
+            print("PASS", unit, language if not active else "park view")
         finally:
             if proc.poll() is None:
                 if client:
@@ -238,5 +238,7 @@ def run(active):
 
 
 if __name__ == "__main__":
-    for enabled in (False, True):
-        run(enabled)
+    for language in ("EN", "DE"):
+        print("Testing USB menu", language)
+        run(False, language)
+    run(True)
