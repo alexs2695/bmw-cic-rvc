@@ -22,7 +22,7 @@ Beobachtung: Rückwärtsgang öffnet die Kameraansicht, bei Bildausfall erschein
 Offen: echte Kamera, Lenkwinkel-Kalibrierung und USB-Installation
 ```
 
-Halte vollständige Sicherungen, VIN, Schlüssel, Firmware, Rohprotokolle, Codierdateien und Fotos mit Kennzeichen privat. Schwärze persönliche Daten in Auszügen. Melde Sicherheitsprobleme direkt und vertraulich an die Projektleitung.
+Halte vollständige Sicherungen, VIN, Schlüssel, Firmware, Rohprotokolle, Codierdateien und Fotos mit Kennzeichen privat. Schwärze persönliche Daten in Auszügen. [Sicherheitsprobleme vertraulich melden](SECURITY.md#deutsch).
 
 ## Beim Testen helfen
 

@@ -4,7 +4,11 @@
   <a href="README.md">English</a> · <strong>Deutsch</strong>
 </p>
 
-<p align="center">Das BMW-Parkmenü zeigt das Kamerabild neben der serienmäßigen Einparkhilfe. Die Kamera hängt direkt am CIC.</p>
+<p align="center">Das Plugin zeigt im BMW-Parkmenü das Bild der direkt am CIC angeschlossenen Kamera neben der serienmäßigen Einparkhilfe.</p>
+
+<p align="center">
+  <strong>E91 · CIC 1019C Build 91</strong> · Im Emulator getestet. Fahrzeugtest und Rückbau am echten CIC stehen aus.
+</p>
 
 <p align="center">
   <strong><a href="https://github.com/alexs2695/bmw-cic-rvc/releases/download/v0.6.0-rc.2/BMW-CIC-RVC-1019C-0.6.0-rc.2-DE.zip">USB-Paket auf Deutsch</a></strong> · <a href="https://github.com/alexs2695/bmw-cic-rvc/releases/download/v0.6.0-rc.2/BMW-CIC-RVC-1019C-0.6.0-rc.2-EN.zip">English</a> ·
@@ -29,7 +33,7 @@ Als ich das Kamerabild unterbrach, wechselte das CIC automatisch zur großen Hec
 
 **CIC 1019C Build 91** · [Deutsch (DE)](https://github.com/alexs2695/bmw-cic-rvc/releases/download/v0.6.0-rc.2/BMW-CIC-RVC-1019C-0.6.0-rc.2-DE.zip) · [Englisch (EN)](https://github.com/alexs2695/bmw-cic-rvc/releases/download/v0.6.0-rc.2/BMW-CIC-RVC-1019C-0.6.0-rc.2-EN.zip) · [Release und Prüfsumme](https://github.com/alexs2695/bmw-cic-rvc/releases/tag/v0.6.0-rc.2)
 
-Der Download ist eine Prüfversion für den E91 mit vier Parksensoren vorne und vier hinten. **Fahrzeugtest und Rückbau am echten CIC stehen aus.**
+Die Prüfversion setzt vier Parksensoren vorne und vier hinten voraus. Prüfe die CIC-Version und den Kameraanschluss vor dem Einsatz am Prüfstand.
 
 <p align="center">
   <img src="docs/e91/menu.png" width="880" alt="USB-Menü im E91-Emulator mit ausgewählter Plugin-Installation und Hinweis auf das automatische Backup">

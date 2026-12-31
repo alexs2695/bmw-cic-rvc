@@ -22,7 +22,7 @@ Observed: reverse opens the camera view, rear PDC returns on video loss
 Pending: physical camera, steering calibration and USB installation
 ```
 
-Keep full backups, VINs, keys, firmware, raw logs, coding files and photos with identifiers private. Redact examples before posting. Send security concerns privately to the maintainer.
+Keep full backups, VINs, keys, firmware, raw logs, coding files and photos with identifiers private. Redact examples before posting. [Report security issues privately](SECURITY.md).
 
 ## Help with testing
 

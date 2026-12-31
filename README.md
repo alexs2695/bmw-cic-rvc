@@ -4,7 +4,11 @@
   <strong>English</strong> · <a href="README.de.md">Deutsch</a>
 </p>
 
-<p align="center">The BMW parking menu shows the camera view beside the factory parking sensors. The camera connects directly to the CIC.</p>
+<p align="center">The plugin brings a camera connected directly to the CIC into the BMW parking menu alongside the factory parking sensors.</p>
+
+<p align="center">
+  <strong>E91 · CIC 1019C Build 91</strong> · Tested in the emulator. Vehicle testing and rollback on the physical CIC are still pending.
+</p>
 
 <p align="center">
   <strong><a href="https://github.com/alexs2695/bmw-cic-rvc/releases/download/v0.6.0-rc.2/BMW-CIC-RVC-1019C-0.6.0-rc.2-EN.zip">English USB package</a></strong> · <a href="https://github.com/alexs2695/bmw-cic-rvc/releases/download/v0.6.0-rc.2/BMW-CIC-RVC-1019C-0.6.0-rc.2-DE.zip">Deutsch</a> ·
@@ -29,7 +33,7 @@ When I stopped the video feed, the CIC switched to the large rear PDC view. Chan
 
 **CIC 1019C Build 91** · [English (EN)](https://github.com/alexs2695/bmw-cic-rvc/releases/download/v0.6.0-rc.2/BMW-CIC-RVC-1019C-0.6.0-rc.2-EN.zip) · [German (DE)](https://github.com/alexs2695/bmw-cic-rvc/releases/download/v0.6.0-rc.2/BMW-CIC-RVC-1019C-0.6.0-rc.2-DE.zip) · [Release and checksum](https://github.com/alexs2695/bmw-cic-rvc/releases/tag/v0.6.0-rc.2)
 
-This is a test build for the E91 with four front and four rear parking sensors. **Vehicle testing and rollback on the physical CIC are still pending.**
+This test build requires four front and four rear parking sensors. Check your CIC version and camera wiring before using the USB package on a test bench.
 
 <p align="center">
   <img src="docs/e91/menu-en.png" width="880" alt="English USB menu in the E91 emulator with plugin installation selected and a note about the automatic backup">
