@@ -2,7 +2,30 @@
 
 **Fahrzeugtest und Rückbau am echten CIC stehen aus.** Der [USB-Release](https://github.com/alexs2695/bmw-cic-rvc/releases/tag/v0.6.0-rc.2) ist eine Prüfversion für den E91 mit B1009-500-1019C Build 91, Revision 41787. [Menü-Implementierung](https://github.com/alexs2695/bmw-cic-rvc/commit/3f9219622bcce3d5f082b097672b90e4c9d47ed1) · [USB-Anleitung](../docs/e91/usb.de.md)
 
-## Deutsche und englische USB-Pakete
+## Installationsfortschritt · Deutsch und Englisch
+
+Die [Fortschrittsanzeige](https://github.com/alexs2695/bmw-cic-rvc/commit/4ffbf2dbe8ca50c7b9a94af39fe85ced687453d3) gehört zum USB-Installer. Die Pakete nutzen dieselbe geprüfte Plugin-Datei wie die frühere Ausgabe. Der Balken zeigt den jeweiligen Schritt und steigt in Fünf-Prozent-Schritten. [Deutsch](../docs/e91/install-progress.png) · [English](../docs/e91/install-progress-en.png)
+
+| Prüfung | Ergebnis |
+|---|---|
+| Lokale Tests | 27 Tests bestanden. Bei Fehlern beim Kopieren, Rücklesen und Prüfen des Plugins blieb die Anzeige bei 5 %, 45 % bzw. 95 %. |
+| E91 mit Serien-PDC | Englisch 20261231T111715, Deutsch 20261231T112021. Beide SH-4-Testfassungen zeigten alle 21 Werte von 0 bis 100 %. Der Test prüfte die gefüllte Breite und den Prozentbereich im Bild. `DONE install` ging der Anzeige von 100 % voraus. |
+| Fehler beim Rücklesen | Beim simulierten Lesefehler blieb die Anzeige in beiden Sprachen bei 45 %. Das Plugin wurde nicht installiert. Nach dem erneuten Start gelang die Installation. |
+| Rückbau und Parkmenü | Beide Testläufe stellten die ursprüngliche Codierung bytegenau wieder her. Lauf 20261231T112332 prüfte die aktive Parkansicht. |
+
+Im ersten englischen Durchlauf löste ein Abbruch der BMW-Oberfläche beim erneuten Installationsversuch einen Neustart des Emulators aus. Der Test startet jede USB-Sitzung jetzt vom BMW-Hauptmenü aus. Die Auswertung der Rückkehr zur BMW-Oberfläche vergleicht den Bereich der Menüeinträge. Beide vollständigen Menütests und der Test der aktiven Parkansicht liefen danach ohne HMI-Neustart durch.
+
+### Aktuelle Prüfsummen
+
+```text
+4c1cd9fc703774809a0e209fb2bcc37579976581115ea5cc56af7f6656991e74  BMW-CIC-RVC-1019C-0.6.0-rc.2-DE.zip
+042bba240e1dd407b8e1a558d6ddc787089e0d8f6f1a5ab3fe8bc1594a816a09  BMW-CIC-RVC-1019C-0.6.0-rc.2-EN.zip
+566f4e56559957d0d89b3f204459661751d3acc4588edf22864d30048475af13  E91/MAINT (DE)
+08a2a59670d003502dceeeec8d937b21d077f0a0649c9b0c57e7b2332d57dc03  E91/MAINT (EN)
+bf48168a00666bc71230cec5962b1e41987cd37fd80a367e6ad4dfcbddb18522  ParkingMenu.so
+```
+
+## Frühere Ausgabe ohne Fortschrittsanzeige
 
 Die [Sprachvarianten](https://github.com/alexs2695/bmw-cic-rvc/commit/ef06b0f6ffa2da7f059321e0ea32eef63dd0c8be) verwenden dasselbe Plugin. Die deutsche ZIP ist bytegleich mit dem ursprünglichen Archiv und trägt jetzt den Zusatz `-DE`. Die englische ZIP enthält das übersetzte Menü und `README.TXT`. Die Menüaufnahmen stammen aus dem eigenen E91-Emulator. [Deutsch](../docs/e91/menu.png) · [English](../docs/e91/menu-en.png)
 
@@ -13,7 +36,7 @@ Die [Sprachvarianten](https://github.com/alexs2695/bmw-cic-rvc/commit/ef06b0f6ff
 | Aktives Parkmenü | Lauf 20261231T105616 mit aktiver Codierung. Das Kamerafenster öffnete beim simulierten Rückwärtsgang. |
 | Englisches Release-Paket | Lauf 20261231T105705. Der englische Installer aus der ZIP öffnete und schloss das Menü am simulierten USB-Pfad. Ohne passendes Flash-Abbild blieb die Installation gesperrt. |
 
-### Prüfsummen der beiden ZIP-Dateien
+### Frühere Prüfsummen der beiden ZIP-Dateien
 
 ```text
 d7b385a756ebcb0dbd7790fa6a75068f0f241b2d2a948d36996514902bb4b7de  BMW-CIC-RVC-1019C-0.6.0-rc.2-DE.zip

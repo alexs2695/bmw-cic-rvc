@@ -30,9 +30,11 @@ Im Ordner `E91` liegen `MAINT` und `START.TXT`. Lass beide Dateien unverändert.
 1. Warte, bis das CIC vollständig hochgefahren ist. Stecke den Stick in den USB-Anschluss im Handschuhfach. Das Menü **Rückfahrkamera** zeigt den Status rechts oben.
 2. Drehe den Controller bis **Plugin installieren** markiert ist. Die erste Drehbewegung dient dem Einlesen der Position. Drücke den Controller. In der Rückfrage ist **Zurück** vorausgewählt. Drehe auf **Bestätigen** und drücke erneut. Mit **BACK** brichst du die Auswahl ab.
 3. Der Installer erstellt und prüft das Backup automatisch. Er liest den Flash-Speicher zweimal und vergleicht die Kopie mit dem Original. Erst danach installiert er das Plugin. Die Codierung bleibt in diesem Schritt unverändert.
-4. Lass das CIC eingeschaltet und den Stick eingesteckt, bis **Plugin installiert** erscheint. Das kann mehrere Minuten dauern. Schließe das Menü mit einem Druck auf den Controller und ziehe dann den Stick ab.
+4. Der Balken zeigt den Fortschritt in Schritten von fünf Prozentpunkten. Lass das CIC eingeschaltet und den Stick eingesteckt, bis **100 %** und **Plugin installiert** erscheinen. Das kann mehrere Minuten dauern. Schließe das Menü mit einem Druck auf den Controller und ziehe dann den Stick ab.
 5. Kopiere den neuesten nummerierten Ordner aus `SAVE` auf deinen Mac. Ein vollständiges Backup enthält `FS0.IMG`, `HMI.BIN`, `EXBOX.BIN` und `OK.TXT`. Bewahre die Daten privat auf.
 6. Prüfe das Backup mit [Backup-pruefen.command](../../vehicle/Backup-pruefen.command) aus dem Projektordner `vehicle`. Die Datei `check_backup.py` liegt daneben. Wähle den Sicherungsordner. Lass die Sicherung auch auf dem Stick.
+
+[Fortschrittsanzeige im E91-Emulator](install-progress.png)
 
 Für eine reine Sicherung wählst du **Sicherung erstellen**. Jede Installation erstellt ein eigenes neues Backup.
 
@@ -58,7 +60,7 @@ Bei fremden Änderungen oder einem beschädigten lokalen Sicherungsdatensatz sto
 | Auswahl im Menü | Ergebnis auf dem Bildschirm | Protokoll auf dem Stick |
 |---|---|---|
 | Sicherung erstellen | Sicherung geprüft | `DONE backup` |
-| Plugin installieren | Plugin installiert | `DONE install` |
+| Plugin installieren | 100 % · Plugin installiert | `DONE install` |
 | Kamera codieren | Kamera codiert | `DONE activate` |
 | Diagnose speichern | Diagnose gespeichert | `DONE logs` |
 | Rückbau | Rückbau abgeschlossen | `DONE remove` |
@@ -66,6 +68,6 @@ Bei fremden Änderungen oder einem beschädigten lokalen Sicherungsdatensatz sto
 
 Pro Einstecken ist eine Aktion möglich. Für die nächste Aktion das Menü schließen und den Stick erneut einstecken. Die Diagnose liegt in `LOG0001/PARK.TXT` oder im nächsten freien Ordner. Exportiere sie vor dem Neustart, weil das Protokoll nur im Arbeitsspeicher liegt.
 
-Bei **Vorgang abgebrochen** oder ausbleibender Erfolgsmeldung prüfe `RESULT.TXT` auf dem Stick. Bei `STOP`, `ERROR`, `CRITICAL` oder fehlendem `DONE` den nächsten Schritt aussetzen. Die Einträge gehören jeweils zum letzten Durchlauf ab `START 1019C 0.6 menu`.
+Bei einem Fehler bleibt der Balken beim letzten erreichten Wert stehen. Bei **Vorgang abgebrochen** oder ausbleibender Erfolgsmeldung prüfe `RESULT.TXT` auf dem Stick. Bei `STOP`, `ERROR`, `CRITICAL` oder fehlendem `DONE` den nächsten Schritt aussetzen. Die Einträge gehören jeweils zum letzten Durchlauf ab `START 1019C 0.6 menu`.
 
 [Testprotokoll](../../vehicle/TESTS.md) · [Entwicklung](../../vehicle/README.md) · [USB-Start des CIC](https://github.com/isaacrivas10/bmw-cic-emulator/tree/main/car/usb)

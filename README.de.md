@@ -37,8 +37,8 @@ Der Download ist eine Prüfversion für den E91 mit vier Parksensoren vorne und 
 
 1. [CIC-Version und Anschluss prüfen](docs/install.de.md). Die Kamera muss CVBS am Eingang FBAS 1 liefern.
 2. Die ZIP direkt auf einen leeren FAT32-Stick entpacken. Am Prüfstand das CIC vollständig hochfahren lassen und den Stick im Handschuhfach einstecken.
-3. Im Menü mit iDrive **Plugin installieren** wählen. Drücken, auf **Bestätigen** drehen und erneut drücken. Der Installer sichert und prüft die Originaldaten vor dem Einbau.
-4. Bei **Plugin installiert** das Menü schließen, den Stick abziehen und das CIC neu starten. Die Einparkhilfe prüfen. Denselben Stick erneut einstecken.
+3. Im Menü mit iDrive **Plugin installieren** wählen. Drücken, auf **Bestätigen** drehen und erneut drücken. Der Balken zeigt den Fortschritt von der Sicherung bis zur Prüfung des Plugins.
+4. Bei **100 %** und **Plugin installiert** das Menü schließen, den Stick abziehen und das CIC neu starten. Die Einparkhilfe prüfen. Denselben Stick erneut einstecken.
 5. Sobald **Plugin gestartet** erscheint, **Kamera codieren** bestätigen. Nach **Kamera codiert** das Menü schließen, den Stick abziehen und das CIC neu starten. Das Bild im Stand prüfen.
 
 Über dasselbe Menü kannst du **Sicherung erstellen**, **Diagnose speichern** oder mit **Rückbau** die ursprüngliche Codierung wiederherstellen und das Plugin entfernen. Die Dateinamen auf dem Stick bleiben gleich.

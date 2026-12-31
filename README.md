@@ -37,8 +37,8 @@ This is a test build for the E91 with four front and four rear parking sensors. 
 
 1. [Check your CIC version and wiring](docs/install.md). The camera must supply CVBS on FBAS 1.
 2. Extract the ZIP directly onto an empty FAT32 drive. At the bench, wait for the CIC to finish booting and plug the drive into the glovebox USB port.
-3. Turn the iDrive controller to **Install plugin** and press it. Turn to **Confirm** and press again. The installer saves and verifies your original data first.
-4. When **Plugin installed** appears, close the menu, unplug the drive and restart the CIC. Check the parking sensors and reinsert the same drive.
+3. Turn the iDrive controller to **Install plugin** and press it. Turn to **Confirm** and press again. The progress bar tracks the backup, verification and plugin installation.
+4. When the bar reaches **100%** and **Plugin installed** appears, close the menu, unplug the drive and restart the CIC. Check the parking sensors and reinsert the same drive.
 5. Once you see **Plugin running**, confirm **Code camera**. After **Camera coded**, close the menu, unplug the drive and restart the CIC. Check the picture while stationary.
 
 The menu also offers **Create backup**, **Save diagnostics** and **Roll back** to restore the original coding and remove the plugin. Keep the original file names.

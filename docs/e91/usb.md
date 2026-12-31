@@ -30,9 +30,11 @@ Keep `MAINT` and `START.TXT` in the `E91` folder. Use iDrive to select each acti
 1. Wait until the CIC has finished booting. Insert the drive into the glovebox USB port. The **Rear-view camera** menu shows the current status at the top right.
 2. Turn the controller to **Install plugin**. The first turn establishes the controller position. Press the controller. **Back** is selected by default. Turn to **Confirm** and press again. Use **BACK** to cancel.
 3. The installer automatically creates and verifies a backup. It reads the flash twice and compares the USB copy with the original. It then installs the plugin. The coding remains unchanged in this step.
-4. Leave the CIC powered on and the drive connected until **Plugin installed** appears. This may take several minutes. Press the controller to close the menu and unplug the drive.
+4. The bar advances in five-point steps. Leave the CIC powered on and the drive connected until it reaches **100%** and **Plugin installed** appears. This may take several minutes. Press the controller to close the menu and unplug the drive.
 5. Copy the newest numbered folder from `SAVE` to your Mac. A complete backup contains `FS0.IMG`, `HMI.BIN`, `EXBOX.BIN` and `OK.TXT`. Keep these files private.
 6. Run [Backup-pruefen.command](../../vehicle/Backup-pruefen.command) from the project's `vehicle` folder with `check_backup.py` alongside it. Select the backup folder. Keep the backup on the drive too.
+
+[Progress display in the E91 emulator](install-progress-en.png)
 
 For a separate backup, choose **Create backup**. Each installation creates its own fresh backup.
 
@@ -58,7 +60,7 @@ The tool stops on unrelated changes or a damaged local recovery record. The orig
 | Menu option | On-screen result | USB log |
 |---|---|---|
 | Create backup | Backup verified | `DONE backup` |
-| Install plugin | Plugin installed | `DONE install` |
+| Install plugin | 100% · Plugin installed | `DONE install` |
 | Code camera | Camera coded | `DONE activate` |
 | Save diagnostics | Diagnostics saved | `DONE logs` |
 | Roll back | Rollback complete | `DONE remove` |
@@ -66,6 +68,6 @@ The tool stops on unrelated changes or a damaged local recovery record. The orig
 
 Each insertion allows one action. Close the menu and reconnect the drive for the next action. Diagnostics go to `LOG0001/PARK.TXT` or the next available folder. Export them before restarting because the log is stored in RAM.
 
-If you see **Operation stopped** or the success message is missing, check `RESULT.TXT` on the drive. Stop before the next step if you see `STOP`, `ERROR`, `CRITICAL` or no `DONE` entry. The latest run starts at the last `START 1019C 0.6 menu` line.
+On failure, the bar stops at the last completed step. If you see **Operation stopped** or the success message is missing, check `RESULT.TXT` on the drive. Stop before the next step if you see `STOP`, `ERROR`, `CRITICAL` or no `DONE` entry. The latest run starts at the last `START 1019C 0.6 menu` line.
 
 [Test record in German](../../vehicle/TESTS.md) · [Build guide in German](../../vehicle/README.md) · [CIC USB launcher](https://github.com/isaacrivas10/bmw-cic-emulator/tree/main/car/usb)

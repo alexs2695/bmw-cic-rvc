@@ -21,7 +21,7 @@ Der Compiler im netzlosen Container erzeugt eine SH-4-Bibliothek mit `E91_CAR_10
 
 Mit `/bin/zsh -f vehicle/build.sh --reuse-plugin` lassen sich beide Installer mit den vorhandenen Plugin-Dateien aus `vehicle/out/PRK` bauen. So bleibt die Kennung einer bereits installierten Fassung erhalten. Prüfe für das Release die Prüfsumme von `ParkingMenu.so` im [Testprotokoll](TESTS.md).
 
-Der folgende Befehl startet drei temporäre Sitzungen mit den vorhandenen lokalen E91-Eingaben. Die ersten beiden prüfen jeweils einen ZIP-Starter mit iDrive-Ereignissen im Emulator. Die Prüfung umfasst Anzeige, Abbruch, Backup, Installation, Codierung, Diagnose und Rückbau mit Testdateien. Die dritte Instanz prüft das aktive Parkmenü.
+Der folgende Befehl startet drei temporäre Sitzungen mit den vorhandenen lokalen E91-Eingaben. Die ersten beiden prüfen jeweils einen ZIP-Starter mit iDrive-Ereignissen im Emulator. Die Prüfung umfasst Anzeige, Abbruch, Backup, Installation, Codierung, Diagnose und Rückbau mit Testdateien. Der Menütest prüft den Balken anhand der Bildpunkte und die Reihenfolge der Prozentwerte. Ein simulierter Fehler beim Rücklesen stoppt die Installation bei 45 %. Die dritte Instanz prüft das aktive Parkmenü.
 
 ```sh
 EMU="$PWD/../bmw-cic-emulator"
@@ -38,6 +38,21 @@ export PYTHONPATH="$EMU/emulator:$HOME/Library/Caches/bmw-cic-emulator/park-rend
 * Der Installer öffnet `/dev/fs0` ausschließlich lesend. Bei jeder Neuinstallation wird das aktuelle Gesamtbild auf einen frischen USB-Pfad gesichert und vollständig gegen einen zweiten Lesedurchgang geprüft. Die Zieldateien werden einzeln bereitgestellt und zurückgelesen. Das Manifest erscheint zuletzt. Der Rückbau akzeptiert nur den bekannten Bestand inklusive Kennung oder dessen erkennbare Teilmenge. Fremde oder beschädigte Bestände verlangen eine manuelle Prüfung.
 * Ein Stromausfall lässt sich nicht durch Signalbehandlung absichern. Zwischen Ordneranlage und Kennung kann ein nicht zuordenbarer Ordner zurückbleiben. Der Installer löscht ihn nicht automatisch. Bei unbekanntem Status den Schreibschutz von EFS und den Inhalt des Zielordners fachkundig prüfen lassen. Bei fremden Codieränderungen wird der Rückbau abgebrochen.
 * Die ZIP und ihre Prüfsumme gehören zusammen. Keine Rohabbilder, Codierdaten oder Fahrzeugprotokolle in Git ablegen.
+
+## Fortschritt bei der Installation
+
+Das Menü zeigt bei **Plugin installieren** bzw. **Install plugin** den aktuellen Schritt und einen Balken mit Prozentwert. Die Anzeige folgt den abgeschlossenen Arbeitsschritten.
+
+| Anzeige | Schritt |
+|---|---|
+| 0–5 % | Firmware, Codierung und Voraussetzungen prüfen |
+| 5–45 % | Flash-Abbild auf den Stick kopieren |
+| 45–85 % | Kopie mit dem Original vergleichen |
+| 85–90 % | Codierdaten sichern und Prüfbeleg schreiben |
+| 90–95 % | Voraussetzungen erneut prüfen und Wiederherstellungsdaten speichern |
+| 95–100 % | Plugin installieren, Dateien vergleichen und Schreibschutz prüfen |
+
+Bei den beiden Durchläufen über den Flash-Speicher erhöht sich der Wert nach jedem Achtel der Daten um fünf Prozentpunkte. Ein Fehler stoppt den Balken beim letzten Wert. Während der Schreibphase bleibt die Anzeige auf 95 %. Erst nach erfolgreichem Abschluss zeigt sie 100 %.
 
 ## Ein Stick für alle Aktionen
 
