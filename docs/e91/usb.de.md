@@ -1,15 +1,15 @@
 # USB-Installation für BMW CIC 1019C
 
-[English](usb.md) · **Deutsch** · [CIC-Version prüfen](../install.de.md) · [ZIP auf Deutsch (DE)](https://github.com/alexs2695/bmw-cic-rvc/releases/download/v0.6.0-rc.2/BMW-CIC-RVC-1019C-0.6.0-rc.2-DE.zip)
+[English](usb.md) · **Deutsch** · [CIC-Version prüfen](../install.de.md) · [ZIP auf Deutsch (DE)](https://github.com/alexs2695/bmw-cic-rvc/releases/download/v0.6.0/BMW-CIC-RVC-1019C-0.6.0-DE.zip)
 
-**Prüfversion 0.6.0-rc.2 für den E91 mit B1009-500-1019C Build 91, Revision 41787.** Die Installation, Aktivierung und Wiederherstellung wurden mit Testdaten geprüft. Fahrzeugtest und Rückbau am echten CIC stehen aus.
+**Prüfversion 0.6.0 für den E91 mit B1009-500-1019C Build 91, Revision 41787.** Die Installation, Aktivierung und Wiederherstellung wurden mit Testdaten geprüft. Fahrzeugtest und Rückbau am echten CIC stehen aus.
 
 ## Vor dem Einstecken
 
 - Prüfe, ob dein CIC zum Paket passt und die serienmäßige Einparkhilfe funktioniert. Das Paket erwartet vier Sensoren vorne und vier hinten, die aktive Plugin-Freigabe `REMOTE_HMI` und die ursprüngliche Parkmenü-Codierung ohne Kamera oder Top View.
 - Für die Aktivierung muss die Kamera ein CVBS-Bild am freien Eingang FBAS 1 liefern. [Anschluss und Versionsprüfung](../install.de.md)
 - Verwende einen Prüfstand mit stabiler Stromversorgung und verfügbarem Wiederherstellungsweg. Wenn das CIC nach einem Schreibfehler nicht startet, kann ein externes Programmiergerät nötig sein.
-- Lade die [deutsche ZIP (DE)](https://github.com/alexs2695/bmw-cic-rvc/releases/download/v0.6.0-rc.2/BMW-CIC-RVC-1019C-0.6.0-rc.2-DE.zip) und die [Prüfsumme](https://github.com/alexs2695/bmw-cic-rvc/releases/download/v0.6.0-rc.2/SHA256SUMS.txt) aus derselben Version herunter.
+- Lade die [deutsche ZIP (DE)](https://github.com/alexs2695/bmw-cic-rvc/releases/download/v0.6.0/BMW-CIC-RVC-1019C-0.6.0-DE.zip) und die [Prüfsumme](https://github.com/alexs2695/bmw-cic-rvc/releases/download/v0.6.0/SHA256SUMS.txt) aus derselben Version herunter.
 
 ## 1. Stick vorbereiten
 

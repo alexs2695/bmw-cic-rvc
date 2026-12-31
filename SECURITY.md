@@ -2,7 +2,7 @@
 
 **English** · [Deutsch](#deutsch)
 
-The current test release is [v0.6.0-rc.2](https://github.com/alexs2695/bmw-cic-rvc/releases/tag/v0.6.0-rc.2) for CIC 1019C Build 91. Please report issues in either USB package or the source on `main`.
+The current test release is [v0.6.0](https://github.com/alexs2695/bmw-cic-rvc/releases/tag/v0.6.0) for CIC 1019C Build 91. Please report issues in either USB package or the source on `main`.
 
 ## Report a vulnerability
 
@@ -12,7 +12,7 @@ Include the package version or commit, CIC build, test environment, steps to rep
 
 ## Deutsch
 
-Die aktuelle Prüfversion ist [v0.6.0-rc.2](https://github.com/alexs2695/bmw-cic-rvc/releases/tag/v0.6.0-rc.2) für CIC 1019C Build 91. Bitte melde Schwachstellen in beiden USB-Paketen oder im Quellcode auf `main`.
+Die aktuelle Prüfversion ist [v0.6.0](https://github.com/alexs2695/bmw-cic-rvc/releases/tag/v0.6.0) für CIC 1019C Build 91. Bitte melde Schwachstellen in beiden USB-Paketen oder im Quellcode auf `main`.
 
 ### Schwachstelle melden
 

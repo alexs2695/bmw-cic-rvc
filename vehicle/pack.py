@@ -7,7 +7,7 @@ import tempfile
 import zipfile
 
 HERE = Path(__file__).resolve().parent
-RELEASE = "BMW-CIC-RVC-1019C-0.6.0-rc.2"
+RELEASE = "BMW-CIC-RVC-1019C-0.6.0"
 VARIANTS = {
     "DE": ("MAINT", "LIESMICH.TXT", "Rückfahrkamera"),
     "EN": ("MAINT-EN", "README.TXT", "Rear-view camera"),

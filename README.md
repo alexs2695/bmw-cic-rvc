@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <strong><a href="https://github.com/alexs2695/bmw-cic-rvc/releases/download/v0.6.0-rc.2/BMW-CIC-RVC-1019C-0.6.0-rc.2-EN.zip">English USB package</a></strong> · <a href="https://github.com/alexs2695/bmw-cic-rvc/releases/download/v0.6.0-rc.2/BMW-CIC-RVC-1019C-0.6.0-rc.2-DE.zip">Deutsch</a> ·
+  <strong><a href="https://github.com/alexs2695/bmw-cic-rvc/releases/download/v0.6.0/BMW-CIC-RVC-1019C-0.6.0-EN.zip">English USB package</a></strong> · <a href="https://github.com/alexs2695/bmw-cic-rvc/releases/download/v0.6.0/BMW-CIC-RVC-1019C-0.6.0-DE.zip">Deutsch</a> ·
   <a href="#contribute">Simulator &amp; development</a> ·
   <a href="#installation">Installation</a> ·
   <a href="docs/roadmap.md">Roadmap</a>
@@ -31,7 +31,7 @@ When I stopped the video feed, the CIC switched to the large rear PDC view. Chan
 
 ## Installation
 
-**CIC 1019C Build 91** · [English (EN)](https://github.com/alexs2695/bmw-cic-rvc/releases/download/v0.6.0-rc.2/BMW-CIC-RVC-1019C-0.6.0-rc.2-EN.zip) · [German (DE)](https://github.com/alexs2695/bmw-cic-rvc/releases/download/v0.6.0-rc.2/BMW-CIC-RVC-1019C-0.6.0-rc.2-DE.zip) · [Release and checksum](https://github.com/alexs2695/bmw-cic-rvc/releases/tag/v0.6.0-rc.2)
+**CIC 1019C Build 91** · [English (EN)](https://github.com/alexs2695/bmw-cic-rvc/releases/download/v0.6.0/BMW-CIC-RVC-1019C-0.6.0-EN.zip) · [German (DE)](https://github.com/alexs2695/bmw-cic-rvc/releases/download/v0.6.0/BMW-CIC-RVC-1019C-0.6.0-DE.zip) · [Release and checksum](https://github.com/alexs2695/bmw-cic-rvc/releases/tag/v0.6.0)
 
 This test build requires four front and four rear parking sensors. Check your CIC version and camera wiring before using the USB package on a test bench.
 

@@ -4,7 +4,7 @@
 
 **Zuerst B1009-500-1019C Build 91 im E91.** Mit [#1](https://github.com/alexs2695/bmw-cic-rvc/issues/1) die Sicherung und den Wiederherstellungsweg am Prüfstand verifizieren. Parallel kann [#4](https://github.com/alexs2695/bmw-cic-rvc/issues/4) das Videosignal der vorhandenen Griffkamera und den Eingang klären. Die Messwerte aus #3 werden während der Installation aus #2 erhoben, vor dem Rückbau.
 
-Die [Prüfversion 0.6.0-rc.2](https://github.com/alexs2695/bmw-cic-rvc/releases/tag/v0.6.0-rc.2) enthält zwei USB-Pakete mit deutschem und englischem iDrive-Menü für Sicherung, Installation, Kameracodierung, Diagnose und Rückbau. Die [Simulation](e91/lab.de.md) zeigt bereits bewegliche Linien. Fahrzeugtest und Rückbau am echten CIC stehen aus. [Testprotokoll](../vehicle/TESTS.md)
+Die [Prüfversion 0.6.0](https://github.com/alexs2695/bmw-cic-rvc/releases/tag/v0.6.0) enthält zwei USB-Pakete mit deutschem und englischem iDrive-Menü für Sicherung, Installation, Kameracodierung, Diagnose und Rückbau. Die [Simulation](e91/lab.de.md) zeigt bereits bewegliche Linien. Fahrzeugtest und Rückbau am echten CIC stehen aus. [Testprotokoll](../vehicle/TESTS.md)
 
 ## Milestones und Reihenfolge
 

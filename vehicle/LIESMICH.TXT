@@ -1,4 +1,4 @@
-BMW CIC Rückfahrkamera | 1019C Build 91 | 0.6.0-rc.2
+BMW CIC Rückfahrkamera | 1019C Build 91 | 0.6.0
 
 Prüfversion für den E91 mit vier Parksensoren vorne und vier hinten.
 Im E91-Emulator mit Testdaten geprüft. Fahrzeugtest und Rückbau am

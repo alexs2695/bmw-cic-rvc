@@ -2,7 +2,7 @@
 
 **English** · [Deutsch](install.de.md) · [Roadmap](roadmap.md) · [Report a CIC](https://github.com/alexs2695/bmw-cic-rvc/issues/new?template=compatibility.yml)
 
-This guide covers identification, installation checks and removal. **Version 0.6.0-rc.2 is a bench candidate for an E91 with 1019C.** The vehicle test and physical rollback are pending.
+This guide covers identification, installation checks and removal. **Version 0.6.0 is a bench candidate for an E91 with 1019C.** The vehicle test and physical rollback are pending.
 
 ## 1. Identify your CIC
 
@@ -42,7 +42,7 @@ FBAS 1 is a candidate for the E91. The documented assignment on the 40-pin A42*1
 
 ## 3. Prepare the USB drive
 
-Download the [English 1019C ZIP (EN)](https://github.com/alexs2695/bmw-cic-rvc/releases/download/v0.6.0-rc.2/BMW-CIC-RVC-1019C-0.6.0-rc.2-EN.zip) and [checksum file](https://github.com/alexs2695/bmw-cic-rvc/releases/download/v0.6.0-rc.2/SHA256SUMS.txt) to the same folder. A local build puts both ZIP files and the checksums in `vehicle/out/media`. [Build guide in German](../vehicle/README.md)
+Download the [English 1019C ZIP (EN)](https://github.com/alexs2695/bmw-cic-rvc/releases/download/v0.6.0/BMW-CIC-RVC-1019C-0.6.0-EN.zip) and [checksum file](https://github.com/alexs2695/bmw-cic-rvc/releases/download/v0.6.0/SHA256SUMS.txt) to the same folder. A local build puts both ZIP files and the checksums in `vehicle/out/media`. [Build guide in German](../vehicle/README.md)
 
 Open a terminal in this folder on macOS and check the ZIP.
 

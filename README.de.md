@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <strong><a href="https://github.com/alexs2695/bmw-cic-rvc/releases/download/v0.6.0-rc.2/BMW-CIC-RVC-1019C-0.6.0-rc.2-DE.zip">USB-Paket auf Deutsch</a></strong> · <a href="https://github.com/alexs2695/bmw-cic-rvc/releases/download/v0.6.0-rc.2/BMW-CIC-RVC-1019C-0.6.0-rc.2-EN.zip">English</a> ·
+  <strong><a href="https://github.com/alexs2695/bmw-cic-rvc/releases/download/v0.6.0/BMW-CIC-RVC-1019C-0.6.0-DE.zip">USB-Paket auf Deutsch</a></strong> · <a href="https://github.com/alexs2695/bmw-cic-rvc/releases/download/v0.6.0/BMW-CIC-RVC-1019C-0.6.0-EN.zip">English</a> ·
   <a href="#mitentwickeln">Simulator &amp; Entwicklung</a> ·
   <a href="#installation">Installation</a> ·
   <a href="docs/roadmap.de.md">Roadmap</a>
@@ -31,7 +31,7 @@ Als ich das Kamerabild unterbrach, wechselte das CIC automatisch zur großen Hec
 
 ## Installation
 
-**CIC 1019C Build 91** · [Deutsch (DE)](https://github.com/alexs2695/bmw-cic-rvc/releases/download/v0.6.0-rc.2/BMW-CIC-RVC-1019C-0.6.0-rc.2-DE.zip) · [Englisch (EN)](https://github.com/alexs2695/bmw-cic-rvc/releases/download/v0.6.0-rc.2/BMW-CIC-RVC-1019C-0.6.0-rc.2-EN.zip) · [Release und Prüfsumme](https://github.com/alexs2695/bmw-cic-rvc/releases/tag/v0.6.0-rc.2)
+**CIC 1019C Build 91** · [Deutsch (DE)](https://github.com/alexs2695/bmw-cic-rvc/releases/download/v0.6.0/BMW-CIC-RVC-1019C-0.6.0-DE.zip) · [Englisch (EN)](https://github.com/alexs2695/bmw-cic-rvc/releases/download/v0.6.0/BMW-CIC-RVC-1019C-0.6.0-EN.zip) · [Release und Prüfsumme](https://github.com/alexs2695/bmw-cic-rvc/releases/tag/v0.6.0)
 
 Die Prüfversion setzt vier Parksensoren vorne und vier hinten voraus. Prüfe die CIC-Version und den Kameraanschluss vor dem Einsatz am Prüfstand.
 

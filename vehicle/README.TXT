@@ -1,4 +1,4 @@
-BMW CIC Rear-view camera | 1019C Build 91 | 0.6.0-rc.2 | EN
+BMW CIC Rear-view camera | 1019C Build 91 | 0.6.0 | EN
 
 Bench test build for the E91 with four front and four rear parking
 sensors. Tested with sample data in the E91 emulator. Installation

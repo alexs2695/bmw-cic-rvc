@@ -2,7 +2,7 @@
 
 [English](install.md) · **Deutsch** · [Roadmap](roadmap.de.md) · [CIC melden](https://github.com/alexs2695/bmw-cic-rvc/issues/new?template=compatibility.yml)
 
-Die Anleitung führt von der Identifikation des CIC bis zur Prüfung der Installation und des Rückbaus. **Die Version 0.6.0-rc.2 ist eine Prüfversion für den E91 mit 1019C.** Fahrzeugtest und Rückbau am echten CIC stehen aus.
+Die Anleitung führt von der Identifikation des CIC bis zur Prüfung der Installation und des Rückbaus. **Die Version 0.6.0 ist eine Prüfversion für den E91 mit 1019C.** Fahrzeugtest und Rückbau am echten CIC stehen aus.
 
 ## 1. Welches CIC habe ich?
 
@@ -42,7 +42,7 @@ Für den E91 ist FBAS 1 ein Kandidat. Die dokumentierte Zuordnung am 40-poligen 
 
 ## 3. USB-Stick vorbereiten
 
-Lade die [deutsche ZIP für 1019C (DE)](https://github.com/alexs2695/bmw-cic-rvc/releases/download/v0.6.0-rc.2/BMW-CIC-RVC-1019C-0.6.0-rc.2-DE.zip) und die [Prüfsummendatei](https://github.com/alexs2695/bmw-cic-rvc/releases/download/v0.6.0-rc.2/SHA256SUMS.txt) in denselben Ordner. Bei einem eigenen Build liegen die ZIP-Dateien und die Prüfsummen in `vehicle/out/media`. [Entwicklung und Build](../vehicle/README.md)
+Lade die [deutsche ZIP für 1019C (DE)](https://github.com/alexs2695/bmw-cic-rvc/releases/download/v0.6.0/BMW-CIC-RVC-1019C-0.6.0-DE.zip) und die [Prüfsummendatei](https://github.com/alexs2695/bmw-cic-rvc/releases/download/v0.6.0/SHA256SUMS.txt) in denselben Ordner. Bei einem eigenen Build liegen die ZIP-Dateien und die Prüfsummen in `vehicle/out/media`. [Entwicklung und Build](../vehicle/README.md)
 
 Öffne am Mac das Terminal in diesem Ordner und prüfe die ZIP.
 

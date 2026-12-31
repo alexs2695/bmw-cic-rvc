@@ -1,4 +1,17 @@
-# Prüfprotokoll · 1019C-car 0.6.0-rc.2
+# Prüfprotokoll · 1019C-car 0.6.0
+
+**Fahrzeugtest und Rückbau am echten CIC stehen aus.** Die [USB-Pakete für v0.6.0](https://github.com/alexs2695/bmw-cic-rvc/releases/tag/v0.6.0) sind für den E91 mit B1009-500-1019C Build 91, Revision 41787. Im Vergleich zu v0.6.0-rc.2 hat sich in den ZIP-Dateien nur die Versionsangabe in der jeweiligen Anleitung geändert. Die Installer, USB-Starter und Prüfdateien sind bytegleich.
+
+Alle 27 lokalen Tests für Sicherung, Installation, Rückbau und USB-Pakete bestanden. Im E91-Emulator prüfte `vehicle/tests/test_guest.py` beide Menüs mit Testdaten. Ein simulierter Lesefehler stoppte die Installation bei 45 %. Beim erneuten Versuch erreichten beide Menüs 100 %. Der Rückbau stellte die ursprüngliche Codierung bytegenau wieder her. Ein dritter Durchlauf prüfte die aktive Parkansicht mit simulierten Fahrzeugsignalen.
+
+Die folgenden Prüfsummen gehören zur Version 0.6.0.
+
+```text
+16b9031506fde36b98209f5f7f1c7688d4641f717802ca9c437874c01c26eabd  BMW-CIC-RVC-1019C-0.6.0-DE.zip
+1e07248a5aa7f94d69ed77acfcc03c41b52a050dc1a1497246ee3b4deb31b383  BMW-CIC-RVC-1019C-0.6.0-EN.zip
+```
+
+## Vorabversion 0.6.0-rc.2
 
 **Fahrzeugtest und Rückbau am echten CIC stehen aus.** Der [USB-Release](https://github.com/alexs2695/bmw-cic-rvc/releases/tag/v0.6.0-rc.2) ist eine Prüfversion für den E91 mit B1009-500-1019C Build 91, Revision 41787. [Menü-Implementierung](https://github.com/alexs2695/bmw-cic-rvc/commit/3f9219622bcce3d5f082b097672b90e4c9d47ed1) · [USB-Anleitung](../docs/e91/usb.de.md)
 
@@ -15,7 +28,7 @@ Die [Fortschrittsanzeige](https://github.com/alexs2695/bmw-cic-rvc/commit/4ffbf2
 
 Im ersten englischen Durchlauf löste ein Abbruch der BMW-Oberfläche beim erneuten Installationsversuch einen Neustart des Emulators aus. Der Test startet jede USB-Sitzung jetzt vom BMW-Hauptmenü aus. Die Auswertung der Rückkehr zur BMW-Oberfläche vergleicht den Bereich der Menüeinträge. Beide vollständigen Menütests und der Test der aktiven Parkansicht liefen danach ohne HMI-Neustart durch.
 
-### Aktuelle Prüfsummen
+### Prüfsummen für 0.6.0-rc.2
 
 ```text
 4c1cd9fc703774809a0e209fb2bcc37579976581115ea5cc56af7f6656991e74  BMW-CIC-RVC-1019C-0.6.0-rc.2-DE.zip
