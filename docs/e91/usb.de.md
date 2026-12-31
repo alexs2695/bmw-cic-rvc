@@ -1,15 +1,15 @@
 # USB-Installation für BMW CIC 1019C
 
-[English](usb.md) · **Deutsch** · [CIC-Version prüfen](../install.de.md) · [ZIP herunterladen](https://github.com/alexs2695/bmw-cic-rvc/releases/download/v0.6.0-rc.1/BMW-CIC-RVC-1019C-0.6.0-rc.1.zip)
+[English](usb.md) · **Deutsch** · [CIC-Version prüfen](../install.de.md) · [ZIP herunterladen](https://github.com/alexs2695/bmw-cic-rvc/releases/download/v0.6.0-rc.2/BMW-CIC-RVC-1019C-0.6.0-rc.2.zip)
 
-**Prüfversion 0.6.0-rc.1 für den E91 mit B1009-500-1019C Build 91, Revision 41787.** Die Installation, Aktivierung und Wiederherstellung wurden mit Testdaten geprüft. Fahrzeugtest und Rückbau am echten CIC stehen aus.
+**Prüfversion 0.6.0-rc.2 für den E91 mit B1009-500-1019C Build 91, Revision 41787.** Die Installation, Aktivierung und Wiederherstellung wurden mit Testdaten geprüft. Fahrzeugtest und Rückbau am echten CIC stehen aus.
 
 ## Vor dem Einstecken
 
 - Prüfe, ob dein CIC zum Paket passt und die serienmäßige Einparkhilfe funktioniert. Das Paket erwartet vier Sensoren vorne und vier hinten, die aktive Plugin-Freigabe `REMOTE_HMI` und die ursprüngliche Parkmenü-Codierung ohne Kamera oder Top View.
 - Für die Aktivierung muss die Kamera ein CVBS-Bild am freien Eingang FBAS 1 liefern. [Anschluss und Versionsprüfung](../install.de.md)
 - Verwende einen Prüfstand mit stabiler Stromversorgung und verfügbarem Wiederherstellungsweg. Wenn das CIC nach einem Schreibfehler nicht startet, kann ein externes Programmiergerät nötig sein.
-- Lade die [ZIP](https://github.com/alexs2695/bmw-cic-rvc/releases/download/v0.6.0-rc.1/BMW-CIC-RVC-1019C-0.6.0-rc.1.zip) und die [Prüfsumme](https://github.com/alexs2695/bmw-cic-rvc/releases/download/v0.6.0-rc.1/SHA256SUMS.txt) herunter. Beide Dateien gehören zur selben Ausgabe. Der Download ist für Mitglieder des privaten Repositorys verfügbar.
+- Lade die [ZIP](https://github.com/alexs2695/bmw-cic-rvc/releases/download/v0.6.0-rc.2/BMW-CIC-RVC-1019C-0.6.0-rc.2.zip) und die [Prüfsumme](https://github.com/alexs2695/bmw-cic-rvc/releases/download/v0.6.0-rc.2/SHA256SUMS.txt) herunter. Beide Dateien gehören zur selben Ausgabe. Der Download ist für Mitglieder des privaten Repositorys verfügbar.
 
 ## 1. Stick vorbereiten
 
@@ -19,49 +19,53 @@ Entpacke die ZIP auf einen leeren FAT32-Stick mit mindestens 200 MB freiem Platz
 copie_scr.sh
 LIESMICH.TXT
 E91/
-  INSTALL.TXT
   MAINT
+  START.TXT
 ```
 
-Der Stick startet beim Einstecken die Aktion, die durch den Dateinamen im Ordner `E91` ausgewählt ist. **Zum reinen Sichern** benenne `INSTALL.TXT` vor dem ersten Einstecken in `BACKUP.TXT` um. Für die Installation lässt du den Namen stehen.
+Im Ordner `E91` liegen `MAINT` und `START.TXT`. Lass beide Dateien unverändert. Die Auswahl erfolgt ausschließlich über iDrive.
 
-## 2. Installieren und Sicherung prüfen
+## 2. Menü öffnen und Plugin installieren
 
-1. Warte, bis das CIC vollständig gestartet ist. Stecke den Stick in den direkten CIC-Anschluss im Handschuhfach.
-2. Der Installer prüft die Software und sichert das Flash-Abbild sowie die Einstellungen für die Bedienoberfläche und die Einparkhilfe. Er liest das Abbild ein zweites Mal und vergleicht es mit der USB-Kopie. Erst danach installiert er das Plugin. Die Parkmenü-Einstellungen bleiben beim ersten Schritt erhalten.
-3. Der Vorgang kann mehrere Minuten dauern. Prüfe am Prüfstand über die Servicekonsole die letzte Zeile von `RESULT.TXT`. Warte auf `DONE install` oder bei reiner Sicherung auf `DONE backup`. Die Datei `FERTIG.TXT` zeigt nur an, dass der Stick den Befehl angenommen hat. Bei `STOP`, `ERROR`, `CRITICAL` oder fehlendem Abschluss den nächsten Schritt aussetzen.
-4. Ziehe den Stick nach Abschluss ab. Kopiere den gesamten Ordner `SAVE/B0001` oder den zuletzt angelegten nummerierten Ordner auf den Mac. Eine vollständige Sicherung enthält `FS0.IMG`, `HMI.BIN`, `EXBOX.BIN` und `OK.TXT`. Bewahre die Daten privat auf.
-5. Prüfe die Sicherung mit [Backup-pruefen.command](../../vehicle/Backup-pruefen.command) aus dem Projektordner `vehicle`. Die Datei `check_backup.py` liegt daneben. Wähle den Sicherungsordner. Der Prüfer vergleicht die Dateigrößen, die Prüfsummen und die CIC-Version. Lass die Sicherung auch auf dem Stick.
+1. Warte, bis das CIC vollständig hochgefahren ist. Stecke den Stick in den USB-Anschluss im Handschuhfach. Das Menü **Rückfahrkamera** zeigt den Status rechts oben.
+2. Drehe den Controller bis **Plugin installieren** markiert ist. Die erste Drehbewegung dient dem Einlesen der Position. Drücke den Controller. In der Rückfrage ist **Zurück** vorausgewählt. Drehe auf **Bestätigen** und drücke erneut. Mit **BACK** brichst du die Auswahl ab.
+3. Der Installer erstellt und prüft das Backup automatisch. Er liest den Flash-Speicher zweimal und vergleicht die Kopie mit dem Original. Erst danach installiert er das Plugin. Die Codierung bleibt in diesem Schritt unverändert.
+4. Lass das CIC eingeschaltet und den Stick eingesteckt, bis **Plugin installiert** erscheint. Das kann mehrere Minuten dauern. Schließe das Menü mit einem Druck auf den Controller und ziehe dann den Stick ab.
+5. Kopiere den neuesten nummerierten Ordner aus `SAVE` auf deinen Mac. Ein vollständiges Backup enthält `FS0.IMG`, `HMI.BIN`, `EXBOX.BIN` und `OK.TXT`. Bewahre die Daten privat auf.
+6. Prüfe das Backup mit [Backup-pruefen.command](../../vehicle/Backup-pruefen.command) aus dem Projektordner `vehicle`. Die Datei `check_backup.py` liegt daneben. Wähle den Sicherungsordner. Lass die Sicherung auch auf dem Stick.
 
-Bei einer reinen Sicherung endet der Ablauf hier. Für die Installation kannst du später `FERTIG.TXT` in `INSTALL.TXT` umbenennen. Der Installer legt dann einen neuen Sicherungsordner an.
+Für eine reine Sicherung wählst du **Sicherung erstellen**. Jede Installation erstellt ein eigenes neues Backup.
 
 ## 3. Kamera aktivieren
 
-1. Starte das CIC regulär neu. Prüfe, ob die bisherige Einparkhilfe mit Warntönen funktioniert.
-2. Benenne am Rechner im Ordner `E91` die Datei **`FERTIG.TXT` in `AKTIV.TXT`** um. Ändere nur den Namen. Falls dein Rechner Dateiendungen ausblendet, benenne `FERTIG` in `AKTIV` um.
-3. Stecke denselben Stick wieder ein. Der Installer prüft, ob das Plugin seit dem Neustart läuft und das Backup zum Gerät passt. Dann aktiviert er den Kameraeingang und das Parkmenü. Die Einstellungen werden einzeln zurückgelesen.
-4. Warte auf `DONE activate`. Ziehe den Stick ab und starte das CIC neu. Prüfe bei gesichertem Fahrzeug das Bild im Rückwärtsgang, die Einparkhilfe, die Warntöne und das Umschalten über iDrive.
+1. Starte das CIC neu. Prüfe die Einparkhilfe und ihre Warntöne.
+2. Stecke denselben Stick nach dem Start wieder ein. **Plugin gestartet** zeigt an, dass das Plugin die serienmäßige Einparkhilfe erkannt hat. Bei **Plugin installiert** ist die Codierung noch gesperrt. In diesem Fall kannst du **Diagnose speichern** wählen.
+3. Wähle **Kamera codieren** und bestätige. Die Software prüft das Backup und liest die geänderten Einstellungen nach dem Schreiben zurück.
+4. Bei **Kamera codiert** das Menü schließen, den Stick abziehen und das CIC neu starten. Im gesicherten Stand den Rückwärtsgang einlegen. Prüfe Bild, Einparkhilfe, Warntöne und das Umschalten per iDrive.
 
 Die dynamischen Hilfslinien sind in der [Simulation](lab.de.md) verfügbar. Die Fahrzeugversion zeigt die BMW-Parkansicht. Die Kalibrierung und die Erkennung eines echten Bildausfalls gehören zu den [Hardwaretests](../roadmap.de.md).
 
 ## Rückbau
 
-1. Benenne `E91/FERTIG.TXT` in **`E91/RUECK.TXT`** um. Verwende dieselbe Ausgabe des Installers.
-2. Stecke den Stick in das gestartete CIC. Der Installer liest die ursprünglichen Einstellungen aus seinem lokalen Sicherungsdatensatz. Er stellt zuerst die Codierung wieder her und vergleicht die Werte. Erst nach dieser Prüfung entfernt er das Plugin.
-3. Warte auf `DONE remove`. Ziehe den Stick ab, starte das CIC neu und prüfe Einparkhilfe, Warntöne und vorhandene Zusatzfunktionen wie CarPlay.
+1. Stecke denselben Stick in das vollständig gestartete CIC. Wähle **Rückbau** und bestätige.
+2. Der Installer stellt die ursprüngliche Codierung aus seiner lokalen Sicherung wieder her und vergleicht die Werte. Erst nach dieser Prüfung entfernt er das Plugin.
+3. Bei **Rückbau abgeschlossen** das Menü schließen, den Stick abziehen und das CIC neu starten. Prüfe die Einparkhilfe, die Warntöne und vorhandene Zusatzfunktionen wie CarPlay.
 
-Bei fremden Änderungen oder einer beschädigten Sicherungsdatei stoppt der Rückbau. Die Sicherung auf dem Stick bleibt erhalten. Der BMW-USB-Start kann das Startskript schon vor der Sicherung im Flash speichern. Der Rückbau betrifft die Plugin-Dateien und die geänderten Einstellungen.
+Bei fremden Änderungen oder einem beschädigten lokalen Sicherungsdatensatz stoppt der Rückbau. Das Backup auf dem Stick bleibt erhalten. Der BMW-USB-Start kann das Startskript bereits vor der Sicherung im Flash speichern. Der Rückbau betrifft die Plugin-Dateien und die geänderten Einstellungen.
 
 ## Diagnose und weitere Aktionen
 
-| Dateiname im Ordner `E91` | Aktion | Abschluss in `RESULT.TXT` |
+| Auswahl im Menü | Ergebnis auf dem Bildschirm | Protokoll auf dem Stick |
 |---|---|---|
-| `BACKUP.TXT` | Sicherung allein | `DONE backup` |
-| `INSTALL.TXT` | Sichern und installieren | `DONE install` |
-| `AKTIV.TXT` | Kamera und Parkmenü aktivieren | `DONE activate` |
-| `LOG.TXT` | Diagnose auf den Stick kopieren | `DONE logs` |
-| `RUECK.TXT` | Einstellungen wiederherstellen und Plugin entfernen | `DONE remove` |
+| Sicherung erstellen | Sicherung geprüft | `DONE backup` |
+| Plugin installieren | Plugin installiert | `DONE install` |
+| Kamera codieren | Kamera codiert | `DONE activate` |
+| Diagnose speichern | Diagnose gespeichert | `DONE logs` |
+| Rückbau | Rückbau abgeschlossen | `DONE remove` |
+| Schließen | BMW-Menü | `MENU closed` |
 
-Für jede weitere Aktion benennst du nur `FERTIG.TXT` um. Die Diagnose liegt in `LOG0001/PARK.TXT` oder im nächsten freien Ordner. Exportiere sie vor dem Abschalten. Der Arbeitsspeicher verliert das Protokoll beim Neustart.
+Pro Einstecken ist eine Aktion möglich. Für die nächste Aktion das Menü schließen und den Stick erneut einstecken. Die Diagnose liegt in `LOG0001/PARK.TXT` oder im nächsten freien Ordner. Exportiere sie vor dem Neustart, weil das Protokoll nur im Arbeitsspeicher liegt.
+
+Bei **Vorgang abgebrochen** oder ausbleibender Erfolgsmeldung prüfe `RESULT.TXT` auf dem Stick. Bei `STOP`, `ERROR`, `CRITICAL` oder fehlendem `DONE` den nächsten Schritt aussetzen. Die Einträge gehören jeweils zum letzten Durchlauf ab `START 1019C 0.6 menu`.
 
 [Testprotokoll](../../vehicle/TESTS.md) · [Entwicklung](../../vehicle/README.md) · [USB-Start des CIC](https://github.com/isaacrivas10/bmw-cic-emulator/tree/main/car/usb)

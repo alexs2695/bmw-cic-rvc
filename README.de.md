@@ -7,7 +7,7 @@
 <p align="center">Das BMW-Parkmenü zeigt das Kamerabild neben der serienmäßigen Einparkhilfe. Die Kamera hängt direkt am CIC.</p>
 
 <p align="center">
-  <strong><a href="https://github.com/alexs2695/bmw-cic-rvc/releases/download/v0.6.0-rc.1/BMW-CIC-RVC-1019C-0.6.0-rc.1.zip">USB-Paket herunterladen</a></strong> ·
+  <strong><a href="https://github.com/alexs2695/bmw-cic-rvc/releases/download/v0.6.0-rc.2/BMW-CIC-RVC-1019C-0.6.0-rc.2.zip">USB-Paket herunterladen</a></strong> ·
   <a href="#mitentwickeln">Simulator &amp; Entwicklung</a> ·
   <a href="#installation">Installation</a> ·
   <a href="docs/roadmap.de.md">Roadmap</a>
@@ -27,14 +27,21 @@ Als ich das Kamerabild unterbrach, wechselte das CIC automatisch zur großen Hec
 
 ## Installation
 
-**[USB-Paket für CIC 1019C Build 91 herunterladen](https://github.com/alexs2695/bmw-cic-rvc/releases/download/v0.6.0-rc.1/BMW-CIC-RVC-1019C-0.6.0-rc.1.zip)** · [Release und Prüfsumme](https://github.com/alexs2695/bmw-cic-rvc/releases/tag/v0.6.0-rc.1)
+**[USB-Paket für CIC 1019C Build 91 herunterladen](https://github.com/alexs2695/bmw-cic-rvc/releases/download/v0.6.0-rc.2/BMW-CIC-RVC-1019C-0.6.0-rc.2.zip)** · [Release und Prüfsumme](https://github.com/alexs2695/bmw-cic-rvc/releases/tag/v0.6.0-rc.2)
 
-Der Download ist eine Prüfversion für den E91. **Der Fahrzeugtest und der Rückbau am echten CIC stehen aus.** Der Stick wurde mit Testdaten geprüft. Die ZIP ist im privaten Repository erhältlich.
+Der Download ist eine Prüfversion für den E91 mit vier Parksensoren vorne und vier hinten. **Fahrzeugtest und Rückbau am echten CIC stehen aus.** Die ZIP ist im privaten Repository erhältlich.
 
-1. [CIC-Version und Anschluss prüfen](docs/install.de.md). Die Kamera muss ein CVBS-Bild am Eingang FBAS 1 liefern.
-2. Die ZIP auf einen leeren FAT32-Stick entpacken. Am Prüfstand den Stick einstecken. Er sichert und prüft die Originaldaten vor der Installation.
-3. Nach `DONE install` das CIC neu starten und die Einparkhilfe prüfen. Auf dem Stick `E91/FERTIG.TXT` in `AKTIV.TXT` umbenennen und den Stick erneut einstecken.
-4. Nach `DONE activate` neu starten. Im Stand den Rückwärtsgang einlegen und das Bild prüfen.
+<p align="center">
+  <img src="docs/e91/menu.png" width="880" alt="USB-Menü im E91-Emulator mit ausgewählter Plugin-Installation und Hinweis auf das automatische Backup">
+</p>
+
+1. [CIC-Version und Anschluss prüfen](docs/install.de.md). Die Kamera muss CVBS am Eingang FBAS 1 liefern.
+2. Die ZIP direkt auf einen leeren FAT32-Stick entpacken. Am Prüfstand das CIC vollständig hochfahren lassen und den Stick im Handschuhfach einstecken.
+3. Im Menü mit iDrive **Plugin installieren** wählen. Drücken, auf **Bestätigen** drehen und erneut drücken. Der Installer sichert und prüft die Originaldaten vor dem Einbau.
+4. Bei **Plugin installiert** das Menü schließen, den Stick abziehen und das CIC neu starten. Die Einparkhilfe prüfen. Denselben Stick erneut einstecken.
+5. Sobald **Plugin gestartet** erscheint, **Kamera codieren** bestätigen. Nach **Kamera codiert** das Menü schließen, den Stick abziehen und das CIC neu starten. Das Bild im Stand prüfen.
+
+Über dasselbe Menü kannst du **Sicherung erstellen**, **Diagnose speichern** oder mit **Rückbau** die ursprüngliche Codierung wiederherstellen und das Plugin entfernen. Die Dateinamen auf dem Stick bleiben gleich.
 
 [Schritt für Schritt mit demselben Stick](docs/e91/usb.de.md) · [Installation rückgängig machen](docs/e91/usb.de.md#rückbau)
 
@@ -50,7 +57,7 @@ Der Download ist eine Prüfversion für den E91. **Der Fahrzeugtest und der Rüc
 
 | CIC-Software | Stand |
 |---|---|
-| **B1009-500-1019C · Build 91** | [E91-Testversion](vehicle/TESTS.md) mit Backup, Diagnose und Rückbau. Dynamische Hilfslinien im Simulator. |
+| **B1009-500-1019C · Build 91** | [E91-Testversion](vehicle/TESTS.md) mit iDrive-Menü, Backup, Diagnose und Rückbau. Dynamische Hilfslinien im Simulator. |
 | **B1107-501-1121A** | [E60-Ausgangsprojekt](docs/e91/upstream.md) mit FBAS-Testbild in einem Fahrzeug. |
 | **1123L und weitere Builds** | [Prüfung je Softwarestand](docs/roadmap.de.md) nach der 1019C-Abnahme. |
 

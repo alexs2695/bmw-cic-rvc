@@ -7,7 +7,7 @@
 <p align="center">The BMW parking menu shows the camera view beside the factory parking sensors. The camera connects directly to the CIC.</p>
 
 <p align="center">
-  <strong><a href="https://github.com/alexs2695/bmw-cic-rvc/releases/download/v0.6.0-rc.1/BMW-CIC-RVC-1019C-0.6.0-rc.1.zip">Download USB package</a></strong> ·
+  <strong><a href="https://github.com/alexs2695/bmw-cic-rvc/releases/download/v0.6.0-rc.2/BMW-CIC-RVC-1019C-0.6.0-rc.2.zip">Download USB package</a></strong> ·
   <a href="#contribute">Simulator &amp; development</a> ·
   <a href="#installation">Installation</a> ·
   <a href="docs/roadmap.md">Roadmap</a>
@@ -27,16 +27,23 @@ When I stopped the video feed, the CIC switched to the large rear PDC view. Chan
 
 ## Installation
 
-**[Download the USB package for CIC 1019C Build 91](https://github.com/alexs2695/bmw-cic-rvc/releases/download/v0.6.0-rc.1/BMW-CIC-RVC-1019C-0.6.0-rc.1.zip)** · [Release and checksum](https://github.com/alexs2695/bmw-cic-rvc/releases/tag/v0.6.0-rc.1)
+**[Download the USB package for CIC 1019C Build 91](https://github.com/alexs2695/bmw-cic-rvc/releases/download/v0.6.0-rc.2/BMW-CIC-RVC-1019C-0.6.0-rc.2.zip)** · [Release and checksum](https://github.com/alexs2695/bmw-cic-rvc/releases/tag/v0.6.0-rc.2)
 
-This is an E91 test build. **The vehicle test and rollback on the physical CIC are still pending.** The USB workflow was checked with test data. The download requires access to the private repository.
+This is a test build for the E91 with four front and four rear parking sensors. **Vehicle testing and rollback on the physical CIC are still pending.** Download access requires membership in the private repository.
 
-1. [Check your CIC version and wiring](docs/install.md). The camera must supply CVBS on FBAS input 1.
-2. Extract the ZIP to an empty FAT32 drive. Insert it on the bench. It saves and verifies the original data before installation.
-3. After `DONE install`, restart the CIC and check the parking sensors. Rename `E91/FERTIG.TXT` to `AKTIV.TXT` and reinsert the drive.
-4. Restart after `DONE activate`. Select reverse while stationary and check the picture.
+<p align="center">
+  <img src="docs/e91/menu.png" width="880" alt="German USB menu in the E91 emulator with plugin installation selected and a note about the automatic backup">
+</p>
 
-[Step-by-step guide](docs/e91/usb.md) · [Remove the installation](docs/e91/usb.md#removal)
+1. [Check your CIC version and wiring](docs/install.md). The camera must supply CVBS on FBAS 1.
+2. Extract the ZIP directly onto an empty FAT32 drive. At the bench, wait for the CIC to finish booting and plug the drive into the glovebox USB port.
+3. Turn the iDrive controller to **Plugin installieren** (install plugin) and press it. Turn to **Bestätigen** (confirm) and press again. The installer saves and verifies your original data first.
+4. When **Plugin installiert** appears, close the menu, unplug the drive and restart the CIC. Check the parking sensors and reinsert the same drive.
+5. Once you see **Plugin gestartet** (plugin running), confirm **Kamera codieren** (code camera). After **Kamera codiert**, close the menu, unplug the drive and restart the CIC. Check the picture while stationary.
+
+The menu also offers **Sicherung erstellen** (backup), **Diagnose speichern** (save diagnostics) and **Rückbau** (restore the original coding and remove the plugin). Keep the original file names.
+
+[Step-by-step USB guide](docs/e91/usb.md) · [Undo the installation](docs/e91/usb.md#removal)
 
 ## Contribute
 
@@ -50,7 +57,7 @@ This is an E91 test build. **The vehicle test and rollback on the physical CIC a
 
 | CIC software | Status |
 |---|---|
-| **B1009-500-1019C · Build 91** | [E91 test build](vehicle/TESTS.md) with backup, diagnostics and rollback. Dynamic guides in the simulator. |
+| **B1009-500-1019C · Build 91** | [E91 test build](vehicle/TESTS.md) with iDrive menu, backup, diagnostics and rollback. Dynamic guides in the simulator. |
 | **B1107-501-1121A** | [Original E60 project](docs/e91/upstream.md) with a composite test signal in one car. |
 | **1123L and other builds** | [Per-build checks](docs/roadmap.md) after 1019C qualification. |
 

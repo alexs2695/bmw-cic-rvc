@@ -2,7 +2,7 @@
 
 **English** · [Deutsch](install.de.md) · [Roadmap](roadmap.md) · [Report a CIC](https://github.com/alexs2695/bmw-cic-rvc/issues/new?template=compatibility.yml)
 
-This guide covers identification, installation checks and removal. **Version 0.6.0-rc.1 is a bench candidate for an E91 with 1019C.** The vehicle test and physical rollback are pending.
+This guide covers identification, installation checks and removal. **Version 0.6.0-rc.2 is a bench candidate for an E91 with 1019C.** The vehicle test and physical rollback are pending.
 
 ## 1. Identify your CIC
 
@@ -42,7 +42,7 @@ FBAS 1 is a candidate for the E91. The documented assignment on the 40-pin A42*1
 
 ## 3. Prepare the USB drive
 
-Download the [1019C ZIP](https://github.com/alexs2695/bmw-cic-rvc/releases/download/v0.6.0-rc.1/BMW-CIC-RVC-1019C-0.6.0-rc.1.zip) and [checksum file](https://github.com/alexs2695/bmw-cic-rvc/releases/download/v0.6.0-rc.1/SHA256SUMS.txt) to the same folder. You need access to the private repository. A local build puts both files in `vehicle/out/media`. [Build guide in German](../vehicle/README.md)
+Download the [1019C ZIP](https://github.com/alexs2695/bmw-cic-rvc/releases/download/v0.6.0-rc.2/BMW-CIC-RVC-1019C-0.6.0-rc.2.zip) and [checksum file](https://github.com/alexs2695/bmw-cic-rvc/releases/download/v0.6.0-rc.2/SHA256SUMS.txt) to the same folder. You need access to the private repository. A local build puts both files in `vehicle/out/media`. [Build guide in German](../vehicle/README.md)
 
 Open a terminal in this folder on macOS and check the ZIP.
 
@@ -56,9 +56,9 @@ Expect `OK`. Extract the ZIP to an empty FAT32 drive with at least 200 MB free. 
 
 The [USB guide](e91/usb.md) covers the full procedure and backup verification. Use stable power and have an independent recovery route available.
 
-1. **Back up and install.** The drive starts with `E91/INSTALL.TXT`. The plugin is installed after the backup matches the original. Wait for `DONE install` in `RESULT.TXT`.
-2. **Activate the camera.** Restart and check the parking sensors. Rename `E91/FERTIG.TXT` to `AKTIV.TXT` and reinsert the same drive. It checks the running plugin and enables the camera. Restart after `DONE activate`.
+1. **Back up and install.** Wait for the CIC to finish booting and insert the drive in the glovebox USB port. Select **Plugin installieren** and press the controller. Turn to **Bestätigen** and press again. Installation starts after backup verification.
+2. **Activate the camera.** At **Plugin installiert**, close the menu, unplug the drive and restart the CIC. Check the parking sensors. Reinsert the same drive. At **Plugin gestartet** confirm **Kamera codieren**. After **Kamera codiert**, close the menu, unplug the drive and restart.
 3. **Check the picture.** Select reverse with the vehicle secured. Check the picture, PDC and warning tones. [The 1019C hardware test](https://github.com/alexs2695/bmw-cic-rvc/issues/5) tracks the physical results.
-4. **Remove.** Rename `FERTIG.TXT` to `RUECK.TXT`. The drive restores the original settings before removing the plugin. Restart after `DONE remove`. [Removal details](e91/usb.md#removal)
+4. **Remove.** Reinsert the drive, select **Rückbau** and confirm. The installer restores the original settings before removing the plugin. At **Rückbau abgeschlossen**, close the menu, unplug the drive and restart. [Removal details](e91/usb.md#removal)
 
 The [test record](../vehicle/TESTS.md) in German covers the simulator and local USB tests.

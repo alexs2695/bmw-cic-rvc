@@ -1,6 +1,31 @@
-# Prüfprotokoll · 1019C-car 0.6.0-rc.1
+# Prüfprotokoll · 1019C-car 0.6.0-rc.2
 
-**Fahrzeugtest und Rückbau am echten CIC stehen aus.** Der [USB-Release](https://github.com/alexs2695/bmw-cic-rvc/releases/tag/v0.6.0-rc.1) ist eine Prüfversion für den E91 mit 1019C Build 91. Der getestete Ablauf verwendet ein einziges Archiv.
+**Fahrzeugtest und Rückbau am echten CIC stehen aus.** Der [USB-Release](https://github.com/alexs2695/bmw-cic-rvc/releases/tag/v0.6.0-rc.2) ist eine Prüfversion für den E91 mit B1009-500-1019C Build 91, Revision 41787. [Menü-Implementierung](https://github.com/alexs2695/bmw-cic-rvc/commit/3f9219622bcce3d5f082b097672b90e4c9d47ed1) · [USB-Anleitung](../docs/e91/usb.de.md)
+
+| Prüfung | Ergebnis |
+|---|---|
+| Lokale Tests | 25 Tests für Installer, Menü, Backup und ZIP. Abbruch, fehlende Bestätigung, unvollständige Eingaben, fremde Software und fehlende Sicherungen wurden geprüft. Die Grafiktests für 54.050 Punkte und 1.081 Lenkwinkel sowie der Rastertest waren erfolgreich. |
+| iDrive-Menü im E91 | Lauf 20261231T012918. Das Menü wurde auf dem 1280 × 480 Display geöffnet. Die Drehbewegungen und Tastendrücke kamen über den iDrive-Kanal des Emulators. Die Rückfrage startete auf **Zurück**. Abbruch und Rückkehr zur BMW-Anzeige funktionierten. [Bild aus dem Emulator](../docs/e91/menu.png) |
+| Sicherung und Installation | Der Starter aus der ZIP öffnete die SH-4-Testfassung `REHEARSE`. Eine separate Sicherung und das automatische Backup bei der Installation wurden geprüft. Die Kopie war bytegleich mit der HmiMain-Testdatei. Die Codierung blieb zunächst unverändert. |
+| Freigabe und Diagnose | **Kamera codieren** blieb bis zum Bereitschaftssignal gesperrt. Der Test übernahm das Signal vom laufenden Serien-PDC-Plugin und verifizierte danach die neue ExBox-Codierung. **Diagnose speichern** erzeugte `PARK.TXT`. |
+| Rückbau | **Rückbau** stellte alle 120 Bytes des ursprünglichen ExBox-Blocks wieder her. Der Plugin-Ordner und der lokale Wiederherstellungsdatensatz waren anschließend entfernt. |
+| Aktives Parkmenü | Lauf 20261231T013201. Im separaten E91 mit aktiver Codierung öffnete der Rückwärtsgang das Kamerafenster. PDC-Abstände und Gangwechsel wurden erkannt. |
+| Original-ZIP | Lauf 20261231T013524. Der unveränderte Starter und `MAINT` aus dem Archiv öffneten das Menü am simulierten USB-Pfad `/fs/usb0`. Ohne passendes Flash-Abbild zeigte die Fahrzeugfassung **CIC-Version nicht erkannt** und sperrte die Schreibaktionen. **BACK** schloss das Menü. |
+| Abschluss | Alle drei E91-Läufe endeten ohne HMI-Neustart, ohne Änderungen am emulierten Flash und ohne Schreibvorgänge im emulierten Codierspeicher. Die Schreibtests verwendeten temporäre Dateien. |
+
+Das Testskript startet das dekodierte USB-Skript mit QNX `ksh`. Die USB-Erkennung im Handschuhfach, die Bedienung am Fahrzeug, die echte Codierung, das FBAS-Bild und der Rückbau am Gerät gehören zur [Hardwareabnahme](../docs/roadmap.de.md). Die Aufnahme des Menüs stammt aus dem eigenen E91-Testlauf. Schrift und Layout wurden für das Projekt erstellt.
+
+### Prüfsummen der Testversion
+
+```text
+d7b385a756ebcb0dbd7790fa6a75068f0f241b2d2a948d36996514902bb4b7de  BMW-CIC-RVC-1019C-0.6.0-rc.2.zip
+8802448bbd2e409bd4289d541ea61472bc3e96dc34e4fc3289f86e313423098f  MAINT
+bf48168a00666bc71230cec5962b1e41987cd37fd80a367e6ad4dfcbddb18522  ParkingMenu.so
+```
+
+## Frühere Version 0.6.0-rc.1
+
+**Fahrzeugtest und Rückbau am echten CIC stehen aus.** Der [USB-Release](https://github.com/alexs2695/bmw-cic-rvc/releases/tag/v0.6.0-rc.1) ist eine Prüfversion für den E91 mit 1019C Build 91. Der getestete Ablauf verwendete ein einziges Archiv.
 
 | Prüfung | Ergebnis |
 |---|---|

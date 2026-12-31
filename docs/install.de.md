@@ -2,7 +2,7 @@
 
 [English](install.md) · **Deutsch** · [Roadmap](roadmap.de.md) · [CIC melden](https://github.com/alexs2695/bmw-cic-rvc/issues/new?template=compatibility.yml)
 
-Die Anleitung führt von der Identifikation des CIC bis zur Prüfung der Installation und des Rückbaus. **Die Version 0.6.0-rc.1 ist eine Prüfversion für den E91 mit 1019C.** Fahrzeugtest und Rückbau am echten CIC stehen aus.
+Die Anleitung führt von der Identifikation des CIC bis zur Prüfung der Installation und des Rückbaus. **Die Version 0.6.0-rc.2 ist eine Prüfversion für den E91 mit 1019C.** Fahrzeugtest und Rückbau am echten CIC stehen aus.
 
 ## 1. Welches CIC habe ich?
 
@@ -42,7 +42,7 @@ Für den E91 ist FBAS 1 ein Kandidat. Die dokumentierte Zuordnung am 40-poligen 
 
 ## 3. USB-Stick vorbereiten
 
-Lade die [ZIP für 1019C](https://github.com/alexs2695/bmw-cic-rvc/releases/download/v0.6.0-rc.1/BMW-CIC-RVC-1019C-0.6.0-rc.1.zip) und die [Prüfsummendatei](https://github.com/alexs2695/bmw-cic-rvc/releases/download/v0.6.0-rc.1/SHA256SUMS.txt) in denselben Ordner. Dafür brauchst du Zugriff auf das private Repository. Bei einem eigenen Build liegen beide Dateien in `vehicle/out/media`. [Entwicklung und Build](../vehicle/README.md)
+Lade die [ZIP für 1019C](https://github.com/alexs2695/bmw-cic-rvc/releases/download/v0.6.0-rc.2/BMW-CIC-RVC-1019C-0.6.0-rc.2.zip) und die [Prüfsummendatei](https://github.com/alexs2695/bmw-cic-rvc/releases/download/v0.6.0-rc.2/SHA256SUMS.txt) in denselben Ordner. Dafür brauchst du Zugriff auf das private Repository. Bei einem eigenen Build liegen beide Dateien in `vehicle/out/media`. [Entwicklung und Build](../vehicle/README.md)
 
 Öffne am Mac das Terminal in diesem Ordner und prüfe die ZIP.
 
@@ -56,9 +56,9 @@ Die Ausgabe endet auf `OK`. Entpacke die ZIP auf einen leeren FAT32-Stick mit mi
 
 Die [USB-Anleitung](e91/usb.de.md) erklärt die vollständige Abfolge und die Kontrolle der Sicherung. Verwende eine stabile Stromversorgung und halte einen unabhängigen Wiederherstellungsweg bereit.
 
-1. **Sichern und installieren.** Mit `E91/INSTALL.TXT` startet der Stick die Installation. Das Plugin wird erst nach dem Vergleich der Sicherung mit dem Original installiert. Warte auf `DONE install` in `RESULT.TXT`.
-2. **Kamera aktivieren.** Nach dem Neustart die Einparkhilfe prüfen. Benenne `E91/FERTIG.TXT` in `AKTIV.TXT` um und stecke denselben Stick wieder ein. Er prüft das laufende Plugin und aktiviert die Kamera. Nach `DONE activate` neu starten.
+1. **Sichern und installieren.** Das CIC vollständig hochfahren lassen und den Stick im Handschuhfach einstecken. Im iDrive-Menü **Plugin installieren** wählen. Auf **Bestätigen** drehen und drücken. Erst nach geprüfter Sicherung installiert der Stick das Plugin.
+2. **Kamera aktivieren.** Bei **Plugin installiert** das Menü schließen, Stick abziehen und CIC neu starten. Die Einparkhilfe prüfen. Denselben Stick einstecken. Bei **Plugin gestartet** die Aktion **Kamera codieren** bestätigen. Nach **Kamera codiert** das Menü schließen, den Stick abziehen und neu starten.
 3. **Bild prüfen.** Im gesicherten Stand den Rückwärtsgang einlegen. Prüfe Kamerabild, Einparkhilfe und Warntöne. Die [Testreihe für 1019C](https://github.com/alexs2695/bmw-cic-rvc/issues/5) dokumentiert den Nachweis am Gerät.
-4. **Rückbau.** Benenne `FERTIG.TXT` in `RUECK.TXT` um. Der Stick stellt die ursprünglichen Einstellungen wieder her und entfernt danach das Plugin. Nach `DONE remove` neu starten. [Details zum Rückbau](e91/usb.de.md#rückbau)
+4. **Rückbau.** Mit demselben Stick **Rückbau** wählen und bestätigen. Der Installer stellt die ursprünglichen Einstellungen wieder her und entfernt danach das Plugin. Nach **Rückbau abgeschlossen** das Menü schließen, den Stick abziehen und neu starten. [Details zum Rückbau](e91/usb.de.md#rückbau)
 
 Die [Testprotokolle](../vehicle/TESTS.md) zeigen die Ergebnisse aus dem Simulator und den lokalen USB-Tests.
