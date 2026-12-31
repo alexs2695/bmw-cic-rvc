@@ -29,7 +29,7 @@ When I stopped the video feed, the CIC switched to the large rear PDC view. Chan
 
 **CIC 1019C Build 91** · [English (EN)](https://github.com/alexs2695/bmw-cic-rvc/releases/download/v0.6.0-rc.2/BMW-CIC-RVC-1019C-0.6.0-rc.2-EN.zip) · [German (DE)](https://github.com/alexs2695/bmw-cic-rvc/releases/download/v0.6.0-rc.2/BMW-CIC-RVC-1019C-0.6.0-rc.2-DE.zip) · [Release and checksum](https://github.com/alexs2695/bmw-cic-rvc/releases/tag/v0.6.0-rc.2)
 
-This is a test build for the E91 with four front and four rear parking sensors. **Vehicle testing and rollback on the physical CIC are still pending.** Download access requires membership in the private repository.
+This is a test build for the E91 with four front and four rear parking sensors. **Vehicle testing and rollback on the physical CIC are still pending.**
 
 <p align="center">
   <img src="docs/e91/menu-en.png" width="880" alt="English USB menu in the E91 emulator with plugin installation selected and a note about the automatic backup">

@@ -9,7 +9,7 @@
 - Check your firmware and stock parking sensors. This build expects four sensors at each end, plugin loading enabled (`REMOTE_HMI`) and stock parking settings without an existing camera or Top View.
 - For activation, check that the camera supplies CVBS on the free FBAS 1 input. [Wiring and firmware check](../install.md)
 - Use a bench with stable power and an independent recovery path. A CIC that cannot boot after a failed write may require an external programmer.
-- Download the [English ZIP (EN)](https://github.com/alexs2695/bmw-cic-rvc/releases/download/v0.6.0-rc.2/BMW-CIC-RVC-1019C-0.6.0-rc.2-EN.zip) and [checksum](https://github.com/alexs2695/bmw-cic-rvc/releases/download/v0.6.0-rc.2/SHA256SUMS.txt) from the same private release. Repository access is required.
+- Download the [English ZIP (EN)](https://github.com/alexs2695/bmw-cic-rvc/releases/download/v0.6.0-rc.2/BMW-CIC-RVC-1019C-0.6.0-rc.2-EN.zip) and [checksum](https://github.com/alexs2695/bmw-cic-rvc/releases/download/v0.6.0-rc.2/SHA256SUMS.txt) from the same release.
 
 ## 1. Prepare the drive
 

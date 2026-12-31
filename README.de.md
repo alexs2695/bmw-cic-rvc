@@ -29,7 +29,7 @@ Als ich das Kamerabild unterbrach, wechselte das CIC automatisch zur großen Hec
 
 **CIC 1019C Build 91** · [Deutsch (DE)](https://github.com/alexs2695/bmw-cic-rvc/releases/download/v0.6.0-rc.2/BMW-CIC-RVC-1019C-0.6.0-rc.2-DE.zip) · [Englisch (EN)](https://github.com/alexs2695/bmw-cic-rvc/releases/download/v0.6.0-rc.2/BMW-CIC-RVC-1019C-0.6.0-rc.2-EN.zip) · [Release und Prüfsumme](https://github.com/alexs2695/bmw-cic-rvc/releases/tag/v0.6.0-rc.2)
 
-Der Download ist eine Prüfversion für den E91 mit vier Parksensoren vorne und vier hinten. **Fahrzeugtest und Rückbau am echten CIC stehen aus.** Die ZIP ist im privaten Repository erhältlich.
+Der Download ist eine Prüfversion für den E91 mit vier Parksensoren vorne und vier hinten. **Fahrzeugtest und Rückbau am echten CIC stehen aus.**
 
 <p align="center">
   <img src="docs/e91/menu.png" width="880" alt="USB-Menü im E91-Emulator mit ausgewählter Plugin-Installation und Hinweis auf das automatische Backup">

@@ -9,7 +9,7 @@
 - Prüfe, ob dein CIC zum Paket passt und die serienmäßige Einparkhilfe funktioniert. Das Paket erwartet vier Sensoren vorne und vier hinten, die aktive Plugin-Freigabe `REMOTE_HMI` und die ursprüngliche Parkmenü-Codierung ohne Kamera oder Top View.
 - Für die Aktivierung muss die Kamera ein CVBS-Bild am freien Eingang FBAS 1 liefern. [Anschluss und Versionsprüfung](../install.de.md)
 - Verwende einen Prüfstand mit stabiler Stromversorgung und verfügbarem Wiederherstellungsweg. Wenn das CIC nach einem Schreibfehler nicht startet, kann ein externes Programmiergerät nötig sein.
-- Lade die [deutsche ZIP (DE)](https://github.com/alexs2695/bmw-cic-rvc/releases/download/v0.6.0-rc.2/BMW-CIC-RVC-1019C-0.6.0-rc.2-DE.zip) und die [Prüfsumme](https://github.com/alexs2695/bmw-cic-rvc/releases/download/v0.6.0-rc.2/SHA256SUMS.txt) herunter. Beide Dateien gehören zur selben Ausgabe. Der Download ist für Mitglieder des privaten Repositorys verfügbar.
+- Lade die [deutsche ZIP (DE)](https://github.com/alexs2695/bmw-cic-rvc/releases/download/v0.6.0-rc.2/BMW-CIC-RVC-1019C-0.6.0-rc.2-DE.zip) und die [Prüfsumme](https://github.com/alexs2695/bmw-cic-rvc/releases/download/v0.6.0-rc.2/SHA256SUMS.txt) aus derselben Version herunter.
 
 ## 1. Stick vorbereiten
 

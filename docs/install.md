@@ -42,7 +42,7 @@ FBAS 1 is a candidate for the E91. The documented assignment on the 40-pin A42*1
 
 ## 3. Prepare the USB drive
 
-Download the [English 1019C ZIP (EN)](https://github.com/alexs2695/bmw-cic-rvc/releases/download/v0.6.0-rc.2/BMW-CIC-RVC-1019C-0.6.0-rc.2-EN.zip) and [checksum file](https://github.com/alexs2695/bmw-cic-rvc/releases/download/v0.6.0-rc.2/SHA256SUMS.txt) to the same folder. You need access to the private repository. A local build puts both ZIP files and the checksums in `vehicle/out/media`. [Build guide in German](../vehicle/README.md)
+Download the [English 1019C ZIP (EN)](https://github.com/alexs2695/bmw-cic-rvc/releases/download/v0.6.0-rc.2/BMW-CIC-RVC-1019C-0.6.0-rc.2-EN.zip) and [checksum file](https://github.com/alexs2695/bmw-cic-rvc/releases/download/v0.6.0-rc.2/SHA256SUMS.txt) to the same folder. A local build puts both ZIP files and the checksums in `vehicle/out/media`. [Build guide in German](../vehicle/README.md)
 
 Open a terminal in this folder on macOS and check the ZIP.
 
