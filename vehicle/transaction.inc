@@ -171,7 +171,7 @@ static int change_coding(const struct original *r, int restore)
     return 1;
 }
 
-static int install_new(void)
+static int install_new(struct menu *menu)
 {
     struct original r;
     memset(&r, 0, sizeof r);
@@ -180,7 +180,13 @@ static int install_new(void)
     if (!read_coding(EXBOX, r.exbox) || !supported(r.exbox))
         return report("Expected stock 4+4 PDC, no Top View or existing camera.");
     if (!read_coding(HMI_BLOCK, r.hmi)) return report("Cannot read HMI coding");
-    if (!snapshot(&r.flash_crc, r.folder)) return 0;
+#ifdef E91_MENU
+    menu_progress(menu, 5);
+#endif
+    if (!snapshot(&r.flash_crc, r.folder, menu)) return 0;
+#ifdef E91_MENU
+    menu_progress(menu, 90);
+#endif
     r.version = 6;
     r.owner = files[0].crc;
     r.checksum = seal(&r);
@@ -191,6 +197,9 @@ static int install_new(void)
         return report("Precondition changed during backup");
     if (!create_checked(RECORD, &r, sizeof r, 0600))
         return report("Cannot store original coding for recovery.");
+#ifdef E91_MENU
+    menu_progress(menu, 95);
+#endif
     if (!flash_window(1)) {
         if (inspect() == ABSENT && read_only() == 1) unlink(RECORD);
         return 0;

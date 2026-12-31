@@ -66,7 +66,7 @@ static const unsigned char font[256][7] = {
     ['.']={0,0,0,0,0,6,6},        [',']={0,0,0,0,0,6,4},
     ['?']={14,17,1,2,4,0,4},      ['-']={0,0,0,31,0,0,0},
     ['/']={1,1,2,4,8,16,16},      ['+']={0,4,4,31,4,4,0},
-    ['>']={0,16,8,4,8,16,0},      ['!']={4,4,4,4,4,0,4},
+    ['%']={25,26,2,4,8,11,19},    ['>']={0,16,8,4,8,16,0},      ['!']={4,4,4,4,4,0,4},
     [0x96]={10,0,14,17,17,17,14}, [0xa4]={10,0,14,1,15,17,15},  [0xb6]={10,0,14,17,17,17,14},
     [0xbc]={10,0,17,17,17,17,15}, [0x9f]={12,18,18,20,18,18,20}
 };
@@ -128,6 +128,10 @@ static const char *const success[] = {
     "Backup verified", "Plugin installed", "Camera coded",
     "Diagnostics saved", "Rollback complete"
 };
+static const char *const phases[] = {
+    "Checking requirements", "Creating backup", "Verifying backup",
+    "Preparing installation", "Installing and checking the plugin"
+};
 static const char title_text[] = "Rear-view camera";
 static const char locked_text[] = "This action is locked.";
 static const char restart_text[] = "Restart CIC and check PDC.";
@@ -171,6 +175,10 @@ static const char *const success[] = {
     "Sicherung geprüft", "Plugin installiert", "Kamera codiert",
     "Diagnose gespeichert", "Rückbau abgeschlossen"
 };
+static const char *const phases[] = {
+    "Voraussetzungen prüfen", "Sicherung wird erstellt", "Sicherung wird geprüft",
+    "Installation wird vorbereitet", "Plugin wird installiert und geprüft"
+};
 static const char title_text[] = "Rückfahrkamera";
 static const char locked_text[] = "Diese Aktion ist gesperrt.";
 static const char restart_text[] = "CIC neu starten und PDC prüfen.";
@@ -201,6 +209,26 @@ static void choice(int y, int selected, int enabled, const char *label)
     unsigned ink = selected ? BASE : enabled ? TEXT : MUTE;
     if (selected) text(62, y + 10, 4, ink, ">");
     text(100, y + 10, 4, ink, label);
+}
+
+static void progress(const struct menu *menu)
+{
+    unsigned value = menu->percent;
+    unsigned color = menu->page == FAILED ? ALERT : HIGHLIGHT;
+    char label[8];
+    snprintf(label, sizeof label, "%u%%", value);
+    rect(44, 219, 1000, 34, PANEL);
+    if (value) rect(44, 219, 10 * value, 34, color);
+    text(1090, 218, 5, color, label);
+}
+
+static const char *install_phase(unsigned percent)
+{
+    if (percent < 5) return phases[0];
+    if (percent < 45) return phases[1];
+    if (percent < 85) return phases[2];
+    if (percent < 95) return phases[3];
+    return phases[4];
 }
 
 static void draw(const struct menu *menu)
@@ -237,6 +265,23 @@ static void draw(const struct menu *menu)
             text(660, 194 + i * 39, 3, TEXT, help[a][i]);
         text(660, 387, 3, DIM, keep_usb_text);
         text(660, 426, 3, DIM, turn_press_text);
+    } else if (a == INSTALL) {
+        int ok = menu->page == SUCCESS;
+        int failed = menu->page == FAILED;
+        const char *headline = labels[a];
+        if (ok) headline = success[a];
+        if (failed) headline = aborted_text;
+        text(44, 134, 5, failed ? ALERT : TEXT, headline);
+        progress(menu);
+        if (menu->page == WORKING) {
+            text(44, 285, 4, HIGHLIGHT, install_phase(menu->percent));
+            text(44, 346, 3, DIM, wait_text);
+            text(44, 387, 3, DIM, keep_power_text);
+        } else {
+            text(44, 285, 4, TEXT, ok ? unplug_text : check_log_text);
+            text(44, 346, 3, DIM, ok ? check_pdc_text : fix_error_text);
+            text(44, 413, 3, DIM, close_text);
+        }
     } else if (menu->page == WORKING) {
         text(44, 154, 5, TEXT, labels[a]);
         text(44, 252, 4, HIGHLIGHT, wait_text);
@@ -295,6 +340,12 @@ int screen_show(const struct menu *menu)
         if (lmgrShowDisplayables(&id, 1, 0)) return 0;
         visible = 1;
     }
+#ifdef E91_REHEARSAL
+    if (menu->selected == INSTALL && menu->page >= WORKING) {
+        printf("%s %u\n", menu->page == FAILED ? "FAILED" : "PROGRESS", menu->percent);
+        fflush(stdout);
+    }
+#endif
     return 1;
 }
 

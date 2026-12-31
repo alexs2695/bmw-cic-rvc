@@ -14,6 +14,7 @@
 #include <sys/stat.h>
 #include <sys/statvfs.h>
 #include <zlib.h>
+#include "menu.h"
 #ifndef E91_REHEARSAL
 #include <process.h>
 #include <devctl.h>
@@ -229,7 +230,20 @@ static int receipt_text(char *msg, size_t size, uint32_t crc, uint32_t hmi, uint
                     IMAGE_SIZE, (unsigned long)crc, (unsigned long)hmi, (unsigned long)exbox);
 }
 
-static int snapshot(uint32_t *flash_crc, char *backup_name)
+/* Each completed eighth of the flash accounts for five percentage points.
+ * Both passes use the actual image size, including the smaller emulator fixture. */
+static void backup_progress(struct menu *menu, unsigned base, unsigned bytes)
+{
+#ifdef E91_MENU
+    if (menu) menu_progress(menu, base + 5u * ((uint64_t)bytes * 8 / IMAGE_SIZE));
+#else
+    (void)menu;
+    (void)base;
+    (void)bytes;
+#endif
+}
+
+static int snapshot(uint32_t *flash_crc, char *backup_name, struct menu *menu)
 {
     char base[PATHBUF], folder[PATHBUF], part[PATHBUF], image[PATHBUF], receipt[PATHBUF];
     if (fault("no-space") || !space(usb, IMAGE_SIZE + 4194304u))
@@ -251,6 +265,7 @@ static int snapshot(uint32_t *flash_crc, char *backup_name)
         ok = transfer(src, chunk, n, 0) && !fault("backup-write") && transfer(dest, chunk, n, 1);
         if (ok) crc = crc32(crc, chunk, n);
         pos += n;
+        if (ok) backup_progress(menu, 5, pos);
     }
     if (ok) ok = !read(src, check, 1) && fsync(dest) == 0;
     if (src >= 0) close(src);
@@ -267,6 +282,7 @@ static int snapshot(uint32_t *flash_crc, char *backup_name)
              !fault("readback") && !memcmp(chunk, check, n);
         if (ok) reread = crc32(reread, check, n);
         pos += n;
+        if (ok) backup_progress(menu, 45, pos);
     }
     if (ok) ok = !read(dest, check, 1) && !read(src, check, 1) && crc == reread;
     if (src >= 0) close(src);
@@ -427,7 +443,6 @@ static int flash_window(int add)
 #include "transaction.inc"
 
 #ifdef E91_MENU
-#include "menu.h"
 
 static enum status menu_status(void)
 {
@@ -451,7 +466,7 @@ static enum status menu_status(void)
 }
 #endif
 
-static int run(const char *action)
+static int run(const char *action, struct menu *menu)
 {
     if (!strcmp(action, "logs")) return collect();
     int install = !strcmp(action, "install");
@@ -463,7 +478,7 @@ static int run(const char *action)
         if (crc32(0, files[i].data, files[i].length) != files[i].crc)
             return report("Corrupt payload");
     if (!firmware()) return report("Unexpected or inaccessible 1019C HMI");
-    if (!install && !remove && !activate) return snapshot(NULL, NULL);
+    if (!install && !remove && !activate) return snapshot(NULL, NULL, NULL);
     if (!directory(PARENT) || read_only() != 1) return report("Expected read-only plugin volume");
     enum state status = inspect();
     if (status == FOREIGN) return report("Unknown or modified PRK, preserving all files");
@@ -479,7 +494,7 @@ static int run(const char *action)
     for (int i = 0; i < COUNT; i++) need += files[i].length;
     if (fault("no-flash-space") || !space(EFS, need))
         return report("Insufficient or unknown EFS free space");
-    return install_new();
+    return install_new(menu);
 }
 
 int main(int argc, char **argv)
@@ -501,13 +516,13 @@ int main(int argc, char **argv)
     if (!strcmp(argv[2], "menu")) ok = menu_run(usb, menu_status(), run);
     else {
 #ifdef E91_REHEARSAL
-        ok = run(argv[2]);
+        ok = run(argv[2], NULL);
 #else
         ok = report("Use the USB menu");
 #endif
     }
 #else
-    int ok = run(argv[2]);
+    int ok = run(argv[2], NULL);
 #endif
     unlink(LOCK);
     return ok ? 0 : 1;

@@ -101,22 +101,31 @@ static int navigate(struct menu *menu, enum key key)
     return 0;
 }
 
-static int execute(struct menu *menu, int (*run)(const char *))
+void menu_progress(struct menu *menu, unsigned percent)
+{
+    if (!menu || menu->selected != INSTALL || percent <= menu->percent) return;
+    menu->percent = percent;
+    /* A display fault must never interrupt a backup or leave the flash writable. */
+    if (!screen_show(menu)) puts("WARN progress display unavailable");
+}
+
+static int execute(struct menu *menu, menu_action run)
 {
     const char *action = command[menu->selected];
     menu->page = WORKING;
     if (!screen_show(menu)) return 0;
     printf("START %s\n", action);
     if (fflush(stdout) || stopping) return 0;
-    int ok = run(action);
+    int ok = run(action, menu);
     printf("%s %s\n", ok ? "DONE" : "ERROR", action);
     if (fflush(stdout)) ok = 0;
     sync();
     menu->page = ok ? SUCCESS : FAILED;
+    if (ok && menu->selected == INSTALL) menu->percent = 100;
     return ok;
 }
 
-static int interact(int input, const char *marker, struct menu *menu, int (*run)(const char *))
+static int interact(int input, const char *marker, struct menu *menu, menu_action run)
 {
     unsigned char data[4096];
     struct controller knob = {0, 0, 0};
@@ -156,7 +165,7 @@ static int interact(int input, const char *marker, struct menu *menu, int (*run)
     return ok;
 }
 
-int menu_run(const char *usb, enum status status, int (*run)(const char *))
+int menu_run(const char *usb, enum status status, menu_action run)
 {
     char marker[80];
     snprintf(marker, sizeof marker, "%s/E91/START.TXT", usb);
@@ -164,7 +173,7 @@ int menu_run(const char *usb, enum status status, int (*run)(const char *))
         puts("STOP USB marker missing");
         return 0;
     }
-    struct menu menu = {status, SELECT, BACKUP, 0};
+    struct menu menu = {status, SELECT, BACKUP, 0, 0};
     int input = open(CONTROLLER, O_RDONLY | O_NONBLOCK);
     if (input < 0) {
         puts("STOP iDrive not available");

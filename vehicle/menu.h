@@ -10,10 +10,14 @@ struct menu {
     enum page page;
     enum action selected;
     int confirm;
+    unsigned percent;
 };
 
+typedef int (*menu_action)(const char *action, struct menu *menu);
+
 int permitted(const struct menu *menu, enum action action);
-int menu_run(const char *usb, enum status status, int (*run)(const char *));
+int menu_run(const char *usb, enum status status, menu_action run);
+void menu_progress(struct menu *menu, unsigned percent);
 int screen_open(void);
 int screen_show(const struct menu *menu);
 void screen_close(void);

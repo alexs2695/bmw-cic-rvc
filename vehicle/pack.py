@@ -21,6 +21,8 @@ def package(target, language):
         raise ValueError("Wrong USB program")
     if b"1019C USB MENU" not in helper or title.encode() not in helper:
         raise ValueError("Menu build required")
+    if b"%u%%" not in helper:
+        raise ValueError("Installer with progress display required")
     filename = f"{RELEASE}-{language}.zip"
     token = hashlib.sha256(helper).hexdigest()
     launcher = (HERE / "launcher.sh").read_text()

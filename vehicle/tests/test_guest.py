@@ -58,13 +58,13 @@ def rehearsal(client):
     original = compare + "/etc/coding/ExBox dev/eeprom/Coding/Cod_Master/ExBox"
     plugin = "mnt/EFS_RO/Hmi/data/ro/Plugins/PRK"
 
-    def wait_for(needle):
+    def wait_for(needle, allow_failure=False):
         deadline = time.monotonic() + 100
         while time.monotonic() < deadline:
-            report = client.sh(cmd + "/bin/cat usb/RESULT.TXT", timeout=10)
+            report = client.sh(cmd + "/bin/cat usb/RESULT.TXT", timeout=30)
             if needle in report:
                 return report
-            if "MENU error" in report or "ERROR " in report or "STOP " in report:
+            if not allow_failure and ("MENU error" in report or "ERROR " in report or "STOP " in report):
                 break
             time.sleep(0.35)
         raise AssertionError(report)
@@ -81,9 +81,14 @@ def rehearsal(client):
                 return path
         raise AssertionError((name, image[pos:pos+3]))
 
-    def start():
+    def start(fault=""):
+        # iDrive also reaches HmiMain in this emulator. Start each simulated
+        # insertion from the BMW home screen, as after a normal startup.
+        client.key("MENU")
+        time.sleep(0.7)
+        env = f"E91_FAULT={fault} " if fault else ""
         result = client.sh(cmd + "/usr/bin/rm -f usb/RESULT.TXT && "
-                           "/bin/ksh /usr/bin/vscript </dev/null >/dev/null 2>&1 & echo started")
+                           f"{env}/bin/ksh /usr/bin/vscript </dev/null >/dev/null 2>&1 & echo started")
         assert "started" in result, result
         wait_for("1019C USB MENU ready")
         print("Menu displayed")
@@ -96,8 +101,19 @@ def rehearsal(client):
         print(result.splitlines()[-3:])
         assert "ERROR" not in result, result
 
-    def choose(action, step):
-        start()
+    def check_bar(path, value, failed=False):
+        width, _, pixels = read_ppm(path)
+        offset = (235 * width + 44) * 3
+        color = bytes.fromhex("ffb05e" if failed else "69e5ce")
+        expected = color * (value * 10) + bytes.fromhex("1c2b38") * (1000 - value * 10)
+        assert pixels[offset:offset + 3000] == expected, (path, value)
+        # The percentage is rendered separately from the bar.
+        region = b"".join(pixels[(y * width + 1090) * 3:(y * width + 1210) * 3]
+                          for y in range(218, 253))
+        assert color in region, path
+
+    def choose(action, step, fault=""):
+        start(fault)
         if step:
             client.rot(step)
         shot(action, 106 + step * 54)
@@ -106,9 +122,40 @@ def rehearsal(client):
         client.rot(1)
         shot(action + "-accept", 266)
         client.key("enter")
+        if fault:
+            result = wait_for("FAILED 45", allow_failure=True)
+            assert "ERROR install" in result and "PROGRESS 100" not in result, result
+            check_bar(shot("install-failed"), 45, failed=True)
+            client.key("BACK")
+            wait_for("MENU error", allow_failure=True)
+            return result
+        if action == "install":
+            # Wait for the first successful preflight before sampling the display.
+            wait_for("PROGRESS 5")
+            # A frame during the copy must show a partially filled bar.
+            for attempt in range(12):
+                path = client.shot(f"usb-progress-{attempt}")
+                width, _, pixels = read_ppm(path)
+                offset = (235 * width + 44) * 3
+                filled = pixels[offset:offset + 3000].count(bytes.fromhex("69e5ce"))
+                if 0 < filled < 1000:
+                    check_bar(path, filled // 10)
+                    print("Progress frame", filled // 10, path)
+                    break
+                time.sleep(0.3)
+            else:
+                raise AssertionError("Missing intermediate progress frame")
         result = wait_for("DONE " + action)
         print("QNX menu", action, result.splitlines()[-4:])
-        shot(action + "-done")
+        done = shot(action + "-done")
+        if action == "install":
+            result = wait_for("PROGRESS 100")
+            values = [int(line.split()[1]) for line in result.splitlines()
+                      if line.startswith("PROGRESS ")]
+            assert values == list(range(0, 101, 5)), values
+            assert result.index("DONE install") < result.index("PROGRESS 100")
+            check_bar(done, 100)
+            print("PASS progress", values)
         close()
         return result
 
@@ -122,11 +169,13 @@ def rehearsal(client):
     shot("back", 160)
     close()
     assert "clean" in client.sh(cmd + original + " && test ! -d " + plugin + " && echo clean")
-    assert rdiff(first, shot("closed"), (0, 0, 1280, 480)) > 100000
+    assert rdiff(first, shot("closed"), (44, 106, 604, 424), tol=15) > 100000
     assert "VERIFIED" in choose("backup", 0)
+    assert "Backup failed verification" in choose("install", 1, fault="readback")
+    assert "clean" in client.sh(cmd + original + " && test ! -d " + plugin + " && echo clean")
     assert "INSTALLED 1019C-car" in choose("install", 1)
     assert "verified" in client.sh(cmd + original + " && " + compare +
-                                   "dev/fs0 usb/SAVE/B0003/FS0.IMG && echo verified", timeout=60)
+                                   "dev/fs0 usb/SAVE/B0004/FS0.IMG && echo verified", timeout=60)
     start()
     client.rot(2)
     client.key("enter")

@@ -21,6 +21,7 @@ https://github.com/alexs2695/bmw-cic-rvc/blob/main/docs/install.de.md
 4. Plugin installieren wählen. Der Installer sichert und prüft die
    Originaldaten vor der Installation. Zum reinen Backup Sicherung
    erstellen wählen. Stick bis zum Abschluss eingesteckt lassen.
+   Die Anzeige erreicht 100 % nach Prüfung des Plugins und Schreibschutzes.
 
 5. Bei Plugin installiert das Menü schließen, den Stick abziehen und
    den Ordner SAVE privat sichern. CIC neu starten und PDC prüfen.

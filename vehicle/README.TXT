@@ -20,7 +20,8 @@ https://github.com/alexs2695/bmw-cic-rvc/blob/main/docs/install.md
 
 4. Select Install plugin. The installer saves and verifies your original
    data first. Select Create backup for a backup alone. Leave the USB
-   drive connected until the operation finishes.
+   drive connected until the operation finishes. The bar reaches 100%
+   once the plugin and the read-only status have been verified.
 
 5. When Plugin installed appears, close the menu and remove the drive.
    Keep a private copy of the SAVE folder. Restart the CIC, check the

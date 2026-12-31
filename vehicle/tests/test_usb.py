@@ -63,7 +63,7 @@ class USBTest(unittest.TestCase):
         self.assertFalse((self.root / "RW").exists())
         return result.stdout
 
-    def menu(self, keys, ok=True):
+    def menu(self, keys, ok=True, fault=""):
         marker = self.usb / "E91/START.TXT"
         marker.parent.mkdir(exist_ok=True)
         marker.touch()
@@ -81,7 +81,25 @@ class USBTest(unittest.TestCase):
                              0, 0 if key == "b" else 30, 2 if key == "b" else 1])
             stream.extend(b"\x40\x01\x12\x01\x02\xe5\x01\x0c" + msg + b"\xfa\xde")
         channel.write_bytes(stream)
-        return self.invoke("menu", ok)
+        return self.invoke("menu", ok, fault)
+
+    def test_install_progress(self):
+        result = self.menu("+du+dub")
+        progress = [int(line.split()[1]) for line in result.splitlines()
+                    if line.startswith("PROGRESS ")]
+        self.assertEqual(progress, list(range(0, 101, 5)))
+        self.assertLess(result.index("VERIFIED "), result.index("PROGRESS 90"))
+        self.assertLess(result.index("DONE install"), result.index("PROGRESS 100"))
+        self.assertNotIn("PROGRESS ", self.menu("++++du+dub"))
+
+    def test_progress_stops_at_failure(self):
+        for fault, expected in (("backup-write", 5), ("readback", 45), ("verify", 95)):
+            with self.subTest(fault=fault):
+                result = self.menu("+du+dub", False, fault)
+                self.assertIn("ERROR install", result)
+                self.assertIn(f"FAILED {expected}", result)
+                self.assertNotIn("PROGRESS 100", result)
+                self.assertFalse(self.dst.exists())
 
     def test_menu_requires_two_distinct_presses_and_explicit_choice(self):
         for keys in ("b", "+dudub", "+dudduub", "+dubub", "+du+ubb"):
