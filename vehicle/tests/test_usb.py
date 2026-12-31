@@ -71,7 +71,7 @@ class USBTest(unittest.TestCase):
         self.assertEqual(path.read_bytes(), bytes(120))
         self.assertEqual((path.parent / "EXBOX.BIN").read_bytes(), (self.coding / "ExBox").read_bytes())
         (self.coding / "HMI").write_bytes(bytes([8])*120)
-        strikes = self.root / "mnt/hbdebug/e91prk-05.strikes"
+        strikes = self.root / "mnt/hbdebug/e91prk-06.strikes"
         strikes.write_bytes(b"unrelated")
         self.invoke("install", False)
         self.assertEqual(strikes.read_bytes(), b"unrelated")
@@ -85,7 +85,7 @@ class USBTest(unittest.TestCase):
         self.invoke("install")
         original = (self.coding / "HMI").read_bytes()
         (self.coding / "ExBox").unlink()
-        strikes = self.root / "mnt/hbdebug/e91prk-05.strikes"
+        strikes = self.root / "mnt/hbdebug/e91prk-06.strikes"
         strikes.write_bytes(b"new unrelated records")
         self.invoke("remove", False)
         self.assertTrue(self.dst.exists())
@@ -146,6 +146,7 @@ class USBTest(unittest.TestCase):
         self.ready()
         original = (self.coding / "ExBox").read_bytes()
         for fault in ("coding0", "coding1", "coding2", "coding3", "coding-readback"):
+            self.ready()
             self.invoke("activate", False, fault)
             self.assertEqual((self.coding / "ExBox").read_bytes(), original)
             self.assertTrue(self.dst.exists())
@@ -177,6 +178,36 @@ class USBTest(unittest.TestCase):
         (self.root / "mnt/hbdebug/e91prk-06.orig").unlink()
         self.invoke("remove", False)
         self.assertTrue(self.dst.exists())
+
+    def test_reject_damaged_record_and_flash(self):
+        self.invoke("install")
+        self.ready()
+        record = self.root / "mnt/hbdebug/e91prk-06.orig"
+        marker = record.read_bytes()
+        record.write_bytes(marker[:-1] + bytes([marker[-1] ^ 1]))
+        self.invoke("activate", False)
+        self.invoke("remove", False)
+        record.write_bytes(marker)
+        backup, = self.usb.glob("SAVE/*/FS0.IMG")
+        backup.write_bytes(DATA[:-1] + b"\x00")
+        self.invoke("activate", False)
+        self.assertTrue(self.dst.exists())
+        self.invoke("remove")
+
+    def test_conflicting_plugin_and_hmi_after_install(self):
+        self.invoke("install")
+        self.ready()
+        marker = self.dst / "extra"
+        marker.touch()
+        self.invoke("activate", False)
+        marker.unlink()
+        hmi = self.coding / "HMI"
+        stock = hmi.read_bytes()
+        hmi.write_bytes(stock[:-1]+b"\x01")
+        self.invoke("activate", False)
+        self.invoke("remove", False)
+        hmi.write_bytes(stock)
+        self.invoke("remove")
 
     def test_roundtrip(self):
         self.invoke("install")

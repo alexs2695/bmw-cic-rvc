@@ -69,3 +69,26 @@ bool observe()
         log_line("steer raw listener ready, no trajectory output");
     return true;
 }
+
+// A per-boot readiness signal is consumed by the USB tool before coding.
+// Only publish it after the stock PDC observer and the camera interfaces match.
+bool pdc_stock_ready()
+{
+    void *server = ((Getter)hmimain::VARIANT_SERVER)();
+    if (!server || !((Feature)hmimain::FEATURE)(server, hmimain::MACRO_PDC) ||
+        ((Feature)hmimain::FEATURE)(server, hmimain::MACRO_L6_PARKMENU)) return false;
+    char *park = ((Service)hmimain::PARKING_SERVICE)(hmimain::PARKING_INSTANCE);
+    char *cam = ((Service)hmimain::CAMERA_SERVICE)(hmimain::CAMERA_INSTANCE);
+    if (!park || !cam || !is_member(cam, hmimain::CAMERA_STATUS) ||
+        !is_member(park, hmimain::REQUEST) || !is_member(park, hmimain::FUNCTIONS_AVAILABLE) ||
+        !is_member(park, hmimain::ACTIVATION_MODE) || !is_member(park, hmimain::DISTANCE_FRONT) ||
+        !is_member(park, hmimain::DISTANCE_REAR) || !is_member(park, hmimain::FUNCTION_STATUS))
+        return false;
+    const char ready[] = PLUGIN_VERSION " stock\n";
+    int fd = open("/dev/shmem/e91prk.ready", O_WRONLY | O_CREAT | O_EXCL, 0600);
+    if (fd < 0) return false;
+    bool ok = write(fd, ready, sizeof ready-1) == (int)sizeof ready-1;
+    if (close(fd)) ok = false;
+    if (!ok) unlink("/dev/shmem/e91prk.ready");
+    return ok;
+}

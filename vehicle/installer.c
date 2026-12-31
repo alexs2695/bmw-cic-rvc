@@ -1,9 +1,10 @@
-/* USB maintenance utility for one 1019C image. All device opens are read-only.
+/* USB maintenance utility for one 1019C image. The raw flash is opened read-only.
  * The only changes on EFS are new PRK files and removal of this exact set.
  * Do not substitute any of the paths with user-supplied pathnames. */
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdint.h>
+#include <stddef.h>
 #include <string.h>
 #include <errno.h>
 #include <unistd.h>
@@ -15,6 +16,7 @@
 #include <zlib.h>
 #ifndef E91_REHEARSAL
 #include <process.h>
+#include <devctl.h>
 #define ROOT "/"
 #define fault(x) 0
 #else
@@ -32,7 +34,7 @@ static int fault(const char *s)
 #define WORKFILE TARGET "/E91.NEW"
 #define DEVICE ROOT "dev/fs0"
 #define DIAG ROOT "dev/shmem/e91prk.log"
-#define STRIKES ROOT "mnt/hbdebug/e91prk-05.strikes"
+#define STRIKES ROOT "mnt/hbdebug/e91prk-06.strikes"
 #define CODING ROOT "dev/eeprom/Coding/Cod_Master/"
 #define LOCK ROOT "dev/shmem/e91prk.lock"
 #define BLOCK 32768
@@ -174,7 +176,7 @@ static int read_coding(const char *file, unsigned char *block)
 {
     int fd = open(file, O_RDONLY);
     if (fd < 0) return 0;
-    int ok = transfer(fd, block, 120, 0);
+    int ok = read(fd, block, 120) == 120;
     close(fd);
     return ok;
 }
@@ -219,7 +221,15 @@ static int save_coding(const char *folder, uint32_t *sums)
     return 1;
 }
 
-static int snapshot(void)
+static int receipt_text(char *msg, size_t size, uint32_t crc, uint32_t hmi, uint32_t exbox)
+{
+    return snprintf(msg, size, "1019C Build 91\nFS0.IMG bytes=%u crc32=%08lx\n"
+                    "HMI.BIN crc32=%08lx\nEXBOX.BIN crc32=%08lx\n"
+                    "Full read-back OK. Private. No raw USB restore.\n",
+                    IMAGE_SIZE, (unsigned long)crc, (unsigned long)hmi, (unsigned long)exbox);
+}
+
+static int snapshot(uint32_t *flash_crc, char *backup_name)
 {
     char base[PATHBUF], folder[PATHBUF], part[PATHBUF], image[PATHBUF], receipt[PATHBUF];
     if (fault("no-space") || !space(usb, IMAGE_SIZE + 4194304u))
@@ -265,15 +275,14 @@ static int snapshot(void)
     uint32_t sums[2];
     if (!save_coding(folder, sums)) return 0;
     char msg[240];
-    int len = snprintf(msg, sizeof msg, "1019C Build 91\nFS0.IMG bytes=%u crc32=%08lx\n"
-                       "HMI.BIN crc32=%08lx\nEXBOX.BIN crc32=%08lx\n"
-                       "Full read-back OK. Private. No raw USB restore.\n",
-                       IMAGE_SIZE, (unsigned long)crc, (unsigned long)sums[0], (unsigned long)sums[1]);
+    int len = receipt_text(msg, sizeof msg, crc, sums[0], sums[1]);
     if (len <= 0 || len >= (int)sizeof msg || !create_checked(receipt, msg, len, 0600))
         return report("Missing backup receipt");
 #ifndef E91_REHEARSAL
     sync();
 #endif
+    if (flash_crc) *flash_crc = crc;
+    if (backup_name) memcpy(backup_name, strrchr(folder, '/')+1, 6);
     printf("VERIFIED %s crc32=%08lx\n", image, (unsigned long)crc);
     fflush(stdout);
     return 1;
@@ -411,29 +420,33 @@ static int flash_window(int add)
     if (read_only() != 1) return report("CRITICAL EFS read-only not confirmed");
     if (!ok || inspect() != (add ? OWN : ABSENT))
         return report("EFS operation failed, check PRK before next start");
-    puts(add ? "INSTALLED 1019C-car. Coding untouched." : "REMOVED PRK. Coding untouched.");
+    puts(add ? "INSTALLED 1019C-car. Coding untouched." : "REMOVED PRK. Original coding verified.");
     return 1;
 }
+
+#include "transaction.inc"
 
 static int run(const char *action)
 {
     if (!strcmp(action, "logs")) return collect();
     int install = !strcmp(action, "install");
     int remove = !strcmp(action, "remove");
-    if (!install && !remove && strcmp(action, "backup")) return report("Invalid operation");
+    int activate = !strcmp(action, "activate");
+    if (!install && !remove && !activate && strcmp(action, "backup"))
+        return report("Invalid operation");
     for (int i = 0; i < COUNT; i++)
         if (crc32(0, files[i].data, files[i].length) != files[i].crc)
             return report("Corrupt payload");
     if (!firmware()) return report("Unexpected or inaccessible 1019C HMI");
-    if (!install && !remove) return snapshot();
+    if (!install && !remove && !activate) return snapshot(NULL, NULL);
     if (!directory(PARENT) || read_only() != 1) return report("Expected read-only plugin volume");
     enum state status = inspect();
     if (status == FOREIGN) return report("Unknown or modified PRK, preserving all files");
-    if (remove) {
-        if (status == ABSENT) { puts("ALREADY ABSENT"); return 1; }
-        if (!flash_window(0)) return 0;
-        clear_own_record();
-        return 1;
+    if (remove) return remove_current(status);
+    if (activate) {
+        struct original r;
+        if (status != OWN || !read_record(&r)) return report("Matching installation required.");
+        return change_coding(&r, 0);
     }
     if (status == OWN) { puts("ALREADY INSTALLED"); return 1; }
     if (status != ABSENT) return report("Incomplete PRK. Use matching removal first.");
@@ -441,10 +454,7 @@ static int run(const char *action)
     for (int i = 0; i < COUNT; i++) need += files[i].length;
     if (fault("no-flash-space") || !space(EFS, need))
         return report("Insufficient or unknown EFS free space");
-    if (!enabled() || !snapshot()) return 0;
-    if (read_only() != 1 || inspect() != ABSENT || !firmware())
-        return report("Precondition changed during backup");
-    return flash_window(1);
+    return install_new();
 }
 
 int main(int argc, char **argv)

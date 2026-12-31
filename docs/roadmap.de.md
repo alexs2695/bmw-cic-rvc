@@ -4,15 +4,15 @@
 
 **Zuerst B1009-500-1019C Build 91 im E91.** Mit [#1](https://github.com/alexs2695/bmw-cic-rvc/issues/1) die Sicherung und den Wiederherstellungsweg am Prüfstand verifizieren. Parallel kann [#4](https://github.com/alexs2695/bmw-cic-rvc/issues/4) das Videosignal der vorhandenen Griffkamera und den Eingang klären. Die Messwerte aus #3 werden während der Installation aus #2 erhoben, vor dem Rückbau.
 
-Der [Stand 0.5](../vehicle/TESTS.md) umfasst den Fahrzeugbuild mit Diagnose, geprüftem Backup und Rückbau im Testsystem. Die [Simulation 0.4](e91/lab.de.md) zeigt bereits bewegliche Linien. Die folgenden Versionen sind Entwicklungsziele. Der aktuelle Fortschritt steht in den GitHub-Issues.
+Die [Prüfversion 0.6.0-rc.1](https://github.com/alexs2695/bmw-cic-rvc/releases/tag/v0.6.0-rc.1) enthält ein USB-Paket für Sicherung, Installation, Kameracodierung, Diagnose und Rückbau. Die [Simulation](e91/lab.de.md) zeigt bereits bewegliche Linien. Fahrzeugtest und Rückbau am echten CIC stehen aus. [Testprotokoll](../vehicle/TESTS.md)
 
 ## Milestones und Reihenfolge
 
 | Ziel | Ergebnis | Issues in Arbeitsreihenfolge |
 |---|---|---|
-| [0.6 · 1019C](https://github.com/alexs2695/bmw-cic-rvc/milestone/1) | Geprüfte Sicherung, Diagnose bei Serien-PDC und Rückbau auf dem E91-Prüfstand. | [#1](https://github.com/alexs2695/bmw-cic-rvc/issues/1) Backup · [#2](https://github.com/alexs2695/bmw-cic-rvc/issues/2) Installation und Rückbau · [#3](https://github.com/alexs2695/bmw-cic-rvc/issues/3) Messwerte · [#4](https://github.com/alexs2695/bmw-cic-rvc/issues/4) Kameraeingang |
+| [0.6 · 1019C](https://github.com/alexs2695/bmw-cic-rvc/milestone/1) | Geprüfte Sicherung, Diagnose bei Serien-PDC und Rückbau auf dem E91-Prüfstand. | [#17](https://github.com/alexs2695/bmw-cic-rvc/issues/17) USB-Paket · [#1](https://github.com/alexs2695/bmw-cic-rvc/issues/1) Backup · [#2](https://github.com/alexs2695/bmw-cic-rvc/issues/2) Installation und Rückbau · [#3](https://github.com/alexs2695/bmw-cic-rvc/issues/3) Messwerte · [#4](https://github.com/alexs2695/bmw-cic-rvc/issues/4) Kameraeingang |
 | [0.7 · 1019C](https://github.com/alexs2695/bmw-cic-rvc/milestone/2) | Echtes FBAS-Bild neben der PDC. Bei Signalverlust erscheint wieder die Heck-PDC. | [#5](https://github.com/alexs2695/bmw-cic-rvc/issues/5) Livebild · [#6](https://github.com/alexs2695/bmw-cic-rvc/issues/6) Signalverlust · [#7](https://github.com/alexs2695/bmw-cic-rvc/issues/7) Abnahme |
-| [0.8 · 1019C](https://github.com/alexs2695/bmw-cic-rvc/milestone/3) | Kalibrierte Linien auf dem echten CIC und ein vollständiger Test mit einem zusammengehörenden USB-Satz. | [#8](https://github.com/alexs2695/bmw-cic-rvc/issues/8) Lenkwinkel · [#9](https://github.com/alexs2695/bmw-cic-rvc/issues/9) Grafikebene · [#10](https://github.com/alexs2695/bmw-cic-rvc/issues/10) Kalibrierung · [#11](https://github.com/alexs2695/bmw-cic-rvc/issues/11) Linien · [#12](https://github.com/alexs2695/bmw-cic-rvc/issues/12) Gesamttest |
+| [0.8 · 1019C](https://github.com/alexs2695/bmw-cic-rvc/milestone/3) | Kalibrierte Linien auf dem echten CIC und ein vollständiger Test mit demselben USB-Paket. | [#8](https://github.com/alexs2695/bmw-cic-rvc/issues/8) Lenkwinkel · [#9](https://github.com/alexs2695/bmw-cic-rvc/issues/9) Grafikebene · [#10](https://github.com/alexs2695/bmw-cic-rvc/issues/10) Kalibrierung · [#11](https://github.com/alexs2695/bmw-cic-rvc/issues/11) Linien · [#12](https://github.com/alexs2695/bmw-cic-rvc/issues/12) Gesamttest |
 | [0.9 · Weitere Builds](https://github.com/alexs2695/bmw-cic-rvc/milestone/4) | Je Build eine eigene Prüfung. Zuerst 1123L, danach Vergleich mit 1121A und Auswahl weiterer Kandidaten. | [#13](https://github.com/alexs2695/bmw-cic-rvc/issues/13) Prüfschema · [#14](https://github.com/alexs2695/bmw-cic-rvc/issues/14) 1123L · [#15](https://github.com/alexs2695/bmw-cic-rvc/issues/15) 1121A · [#16](https://github.com/alexs2695/bmw-cic-rvc/issues/16) Weitere Versionen |
 
 ## Was für die Abnahme zählt
@@ -27,6 +27,6 @@ Der [Stand 0.5](../vehicle/TESTS.md) umfasst den Fahrzeugbuild mit Diagnose, gep
 
 ## Prüfnachweis pro Build
 
-Bei der Abnahme gehören Commit, HmiMain-Build, Fahrzeug, Prüfumgebung und die Prüfsummen der vier Archive zusammen. Für jede Funktion wird festgehalten, ob sie am Rechner, im Emulator, am Prüfstand oder im Fahrzeug beobachtet wurde. Ein Ergebnis gilt für die geprüfte Kombination. Nach der Abnahme werden beide READMEs und die zugehörigen Anleitungen aktualisiert.
+Bei der Abnahme gehören Commit, HmiMain-Build, Fahrzeug, Prüfumgebung und die Prüfsumme des USB-Archivs zusammen. Für jede Funktion wird festgehalten, ob sie am Rechner, im Emulator, am Prüfstand oder im Fahrzeug beobachtet wurde. Ein Ergebnis gilt für die geprüfte Kombination. Nach der Abnahme werden beide READMEs und die zugehörigen Anleitungen aktualisiert.
 
 [Mithelfen](../CONTRIBUTING.de.md) · [Technische Checkliste auf Englisch](porting.md)

@@ -2,7 +2,7 @@
 
 [English](install.md) · **Deutsch** · [Roadmap](roadmap.de.md) · [CIC melden](https://github.com/alexs2695/bmw-cic-rvc/issues/new?template=compatibility.yml)
 
-Die Anleitung führt von der Identifikation des CIC bis zur Prüfung der Installation und des Rückbaus. **Die Version 0.5 ist ein Prüfstandbuild für den E91 mit 1019C.** Das Livebild am echten Gerät ist noch offen.
+Die Anleitung führt von der Identifikation des CIC bis zur Prüfung der Installation und des Rückbaus. **Die Version 0.6.0-rc.1 ist eine Prüfversion für den E91 mit 1019C.** Fahrzeugtest und Rückbau am echten CIC stehen aus.
 
 ## 1. Welches CIC habe ich?
 
@@ -11,7 +11,7 @@ Suche in deinem vorhandenen Versionsbericht nach `HmiMain`. Ein Installationspro
 | Befund | Nächster Schritt |
 |---|---|
 | B1009-500-1019C, Build 91, Revision 41787 | Die eigene HmiMain lokal vergleichen. |
-| B1107-501-1121A | Den Stand des [E60-Projekts](e91/upstream.md) prüfen. Die E91-Archive gehören zu 1019C. |
+| B1107-501-1121A | Den Stand des [E60-Projekts](e91/upstream.md) prüfen. Die E91-ZIP gehört zu 1019C. |
 | Anderer oder unbekannter Build | [CIC-Variante melden](https://github.com/alexs2695/bmw-cic-rvc/issues/new?template=compatibility.yml) und die [Simulation](e91/lab.de.md) oder die Tests auf dem Rechner verwenden. |
 
 Wenn du bereits eine eigene HmiMain-Datei hast, ziehe sie in das Terminal hinter `shasum -a 256` oder ersetze den Beispielpfad. Vergleiche die Ausgabe mit dem erwarteten Wert.
@@ -40,37 +40,25 @@ Prüfe zuerst die vorhandene PDC in beiden Richtungen. Teste das Kamerasignal am
 
 Für den E91 ist FBAS 1 ein Kandidat. Die dokumentierte Zuordnung am 40-poligen Stecker A42*1B lautet **18 für FBAS+, 28 für FBAS− und 27 für den Schirm**. Gleiche die Nummerierung und die Belegung mit dem konkreten Kabelbaum ab. Versorgung und Videosignal getrennt führen. Prüfe bei belegtem Eingang zuerst die vorhandene Quelle. [BMW-Einbauanleitung, Seite 25](https://www.motor-talk.de/forum/aktion/Attachment.html?attachmentId=733452#page=25)
 
-## 3. Passende USB-Pakete vorbereiten
+## 3. USB-Stick vorbereiten
 
-Der 1019C-Build verwendet die eigene HmiMain und die zugehörigen Bibliotheken. Für den lokalen Neubau brauchst du den vorbereiteten Mac mit QNX 6.3.2, der Lima-VM und dem SH-4-Container. Das [Buildverfahren](../vehicle/README.md) erzeugt die vier Archive unter `vehicle/out/media`. Der Stammordner `stick/` gehört zum früheren E60-Projekt.
+Lade die [ZIP für 1019C](https://github.com/alexs2695/bmw-cic-rvc/releases/download/v0.6.0-rc.1/BMW-CIC-RVC-1019C-0.6.0-rc.1.zip) und die [Prüfsummendatei](https://github.com/alexs2695/bmw-cic-rvc/releases/download/v0.6.0-rc.1/SHA256SUMS.txt) in denselben Ordner. Dafür brauchst du Zugriff auf das private Repository. Bei einem eigenen Build liegen beide Dateien in `vehicle/out/media`. [Entwicklung und Build](../vehicle/README.md)
 
-Prüfe die vier Archive im Projektordner. Die Ausgabe muss für alle vier Dateien `OK` enthalten.
+Öffne am Mac das Terminal in diesem Ordner und prüfe die ZIP.
 
 ```sh
-cd vehicle/out/media
 shasum -a 256 -c SHA256SUMS.txt
 ```
 
-Entpacke das **einzelne** Archiv für die gewünschte Aktion auf einen leeren FAT32-Stick mit mindestens 200 MB freiem Platz. So sieht der Stammordner vor dem Start aus.
+Die Ausgabe endet auf `OK`. Entpacke die ZIP auf einen leeren FAT32-Stick mit mindestens 200 MB freiem Platz. Im Stammverzeichnis findest du `copie_scr.sh`, `LIESMICH.TXT` und den Ordner `E91`.
 
-```text
-copie_scr.sh
-E91/
-  MAINT
-  READY.TXT
-```
+## 4. Installation am Prüfstand
 
-## 4. Prüfstand und erster Start
+Die [USB-Anleitung](e91/usb.de.md) erklärt die vollständige Abfolge und die Kontrolle der Sicherung. Verwende eine stabile Stromversorgung und halte einen unabhängigen Wiederherstellungsweg bereit.
 
-Die [USB-Anleitung](e91/usb.de.md) beschreibt Stromversorgung, Wiederherstellung und die Prüfung von `RESULT.TXT`. Der BMW-USB-Start kann das Skript bereits vor der Sicherung im Flash ablegen. Ein Ausfall beim Schreiben kann eine Wiederherstellung mit einem externen Programmiergerät erfordern.
+1. **Sichern und installieren.** Mit `E91/INSTALL.TXT` startet der Stick die Installation. Das Plugin wird erst nach dem Vergleich der Sicherung mit dem Original installiert. Warte auf `DONE install` in `RESULT.TXT`.
+2. **Kamera aktivieren.** Nach dem Neustart die Einparkhilfe prüfen. Benenne `E91/FERTIG.TXT` in `AKTIV.TXT` um und stecke denselben Stick wieder ein. Er prüft das laufende Plugin und aktiviert die Kamera. Nach `DONE activate` neu starten.
+3. **Bild prüfen.** Im gesicherten Stand den Rückwärtsgang einlegen. Prüfe Kamerabild, Einparkhilfe und Warntöne. Die [Testreihe für 1019C](https://github.com/alexs2695/bmw-cic-rvc/issues/5) dokumentiert den Nachweis am Gerät.
+4. **Rückbau.** Benenne `FERTIG.TXT` in `RUECK.TXT` um. Der Stick stellt die ursprünglichen Einstellungen wieder her und entfernt danach das Plugin. Nach `DONE remove` neu starten. [Details zum Rückbau](e91/usb.de.md#rückbau)
 
-1. **Backup 01** · Warte auf `DONE backup`. Kopiere den vollständigen Ordner unter `SAVE/` privat auf den Mac und prüfe ihn mit `vehicle/Backup-pruefen.command`.
-2. **Installation 02** · Erst nach dem geprüften Backup und mit bestätigtem Rückweg verwenden. Die Freigabe `REMOTE_HMI` muss aktiv sein. Paket 02 prüft ein weiteres Backup und installiert das Plugin für den nächsten Start. Das CIC nach Abschluss regulär neu starten.
-3. **Diagnose 03** · Mit der bisherigen Seriencodierung soll `observe only` im Protokoll stehen. Prüfe PDC und Gang im gesicherten Stand. Vor dem Abschalten die Diagnose exportieren. Die Rohwerte dienen der späteren Kalibrierung.
-4. **Rückbau 04** · Die ursprüngliche Codierung zuerst wiederherstellen, falls sie separat geändert wurde. Mit dem passenden Paket entfernen und nach dem Neustart die Serien-PDC prüfen. [Rückbau im Detail](e91/usb.de.md#rückbau)
-
-## 5. Wann erscheint das Bild?
-
-Die bisherige Seriencodierung dient dem ersten Diagnosetest. Für das Kamerafenster muss der CIC die PDC, das L6-Parkmenü und die Rückfahransicht aktiviert haben. Der Wert von `RVC_CIC` muss zum tatsächlichen Eingang passen. Die Zuordnung für den echten 1019C-Aufbau ist Gegenstand von [#5](https://github.com/alexs2695/bmw-cic-rvc/issues/5). Die Werte aus dem Emulator sind Testwerte.
-
-Das Ergebnis für den ersten Durchlauf ist ein geprüftes Backup, eine funktionierende Serien-PDC, ein Diagnoseprotokoll und ein erfolgreicher Rückbau. [Aktueller Prüfstand](../vehicle/TESTS.md) · [Nächster Test](https://github.com/alexs2695/bmw-cic-rvc/issues/1)
+Die [Testprotokolle](../vehicle/TESTS.md) zeigen die Ergebnisse aus dem Simulator und den lokalen USB-Tests.

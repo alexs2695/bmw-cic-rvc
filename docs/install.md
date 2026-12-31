@@ -2,7 +2,7 @@
 
 **English** · [Deutsch](install.de.md) · [Roadmap](roadmap.md) · [Report a CIC](https://github.com/alexs2695/bmw-cic-rvc/issues/new?template=compatibility.yml)
 
-This guide covers identification, installation checks and removal. **Version 0.5 is a bench candidate for an E91 with 1019C.** Live video on physical hardware is pending.
+This guide covers identification, installation checks and removal. **Version 0.6.0-rc.1 is a bench candidate for an E91 with 1019C.** The vehicle test and physical rollback are pending.
 
 ## 1. Identify your CIC
 
@@ -11,7 +11,7 @@ Look for `HmiMain` in an existing version report. An existing plugin installatio
 | Finding | Next step |
 |---|---|
 | B1009-500-1019C, Build 91, revision 41787 | Compare your own HmiMain locally. |
-| B1107-501-1121A | Review the [original E60 project](e91/upstream.md). The E91 packages target 1019C. |
+| B1107-501-1121A | Review the [original E60 project](e91/upstream.md). The E91 ZIP targets 1019C. |
 | Another or unknown build | [Report the variant](https://github.com/alexs2695/bmw-cic-rvc/issues/new?template=compatibility.yml) and use the [simulator](e91/lab.md) or host tests. |
 
 If you already have your own HmiMain file, replace the example path below and compare the output to the expected SHA-256 digest.
@@ -40,37 +40,25 @@ Check front and rear PDC. Use a video tester or monitor at the end of the camera
 
 FBAS 1 is a candidate for the E91. The documented assignment on the 40-pin A42*1B connector is **18 for FBAS+, 28 for FBAS− and 27 for the shield**. Verify numbering and availability on the specific harness. Keep power and video separate. Identify any source already connected to that input. [BMW installation reference, p. 25](https://www.motor-talk.de/forum/aktion/Attachment.html?attachmentId=733452#page=25)
 
-## 3. Prepare matching packages
+## 3. Prepare the USB drive
 
-The 1019C build uses your own HmiMain and libraries. The local build needs a configured Mac with QNX 6.3.2, the Lima VM and the SH-4 container. The [build procedure](../vehicle/README.md) in German generates the four archives in `vehicle/out/media`. The top-level `stick/` directory belongs to the original E60 project.
+Download the [1019C ZIP](https://github.com/alexs2695/bmw-cic-rvc/releases/download/v0.6.0-rc.1/BMW-CIC-RVC-1019C-0.6.0-rc.1.zip) and [checksum file](https://github.com/alexs2695/bmw-cic-rvc/releases/download/v0.6.0-rc.1/SHA256SUMS.txt) to the same folder. You need access to the private repository. A local build puts both files in `vehicle/out/media`. [Build guide in German](../vehicle/README.md)
 
-Run these commands from the repository root. Expect an `OK` for all four archives.
+Open a terminal in this folder on macOS and check the ZIP.
 
 ```sh
-cd vehicle/out/media
 shasum -a 256 -c SHA256SUMS.txt
 ```
 
-Extract **one** archive for the selected operation to an empty FAT32 drive with at least 200 MB free. The drive root should look like this before use.
+Expect `OK`. Extract the ZIP to an empty FAT32 drive with at least 200 MB free. Check for `copie_scr.sh`, `LIESMICH.TXT` and the `E91` folder at the root.
 
-```text
-copie_scr.sh
-E91/
-  MAINT
-  READY.TXT
-```
+## 4. Bench installation
 
-## 4. Bench test and first startup
+The [USB guide](e91/usb.md) covers the full procedure and backup verification. Use stable power and have an independent recovery route available.
 
-The [USB guide](e91/usb.md) covers stable power, recovery and reading `RESULT.TXT`. The BMW USB launcher may save its script to flash before the backup begins. An interrupted write can require recovery with an external programmer.
+1. **Back up and install.** The drive starts with `E91/INSTALL.TXT`. The plugin is installed after the backup matches the original. Wait for `DONE install` in `RESULT.TXT`.
+2. **Activate the camera.** Restart and check the parking sensors. Rename `E91/FERTIG.TXT` to `AKTIV.TXT` and reinsert the same drive. It checks the running plugin and enables the camera. Restart after `DONE activate`.
+3. **Check the picture.** Select reverse with the vehicle secured. Check the picture, PDC and warning tones. [The 1019C hardware test](https://github.com/alexs2695/bmw-cic-rvc/issues/5) tracks the physical results.
+4. **Remove.** Rename `FERTIG.TXT` to `RUECK.TXT`. The drive restores the original settings before removing the plugin. Restart after `DONE remove`. [Removal details](e91/usb.md#removal)
 
-1. **Backup 01** · Wait for `DONE backup`. Save the complete folder under `SAVE/` privately on the Mac and check it using `vehicle/Backup-pruefen.command`.
-2. **Installation 02** · Proceed after verifying the backup and recovery path. `REMOTE_HMI` must be active. Package 02 verifies another backup before installing the plugin for the next boot. Restart normally after completion.
-3. **Diagnostics 03** · Expect `observe only` with stock coding. Check PDC and gear while the vehicle is stationary and secured. Export the log before shutdown. The raw readings support later calibration.
-4. **Removal 04** · Restore the original coding first if you changed it separately. Use the matching archive and verify stock PDC after restart. [Removal steps](e91/usb.md#removal)
-
-## 5. When will the picture appear?
-
-The initial diagnostic test uses stock coding. The camera view requires PDC, the L6 parking menu and rear view to be enabled. `RVC_CIC` must match the actual input. [Issue #5](https://github.com/alexs2695/bmw-cic-rvc/issues/5) tracks the physical 1019C configuration. The emulator uses test values.
-
-The first check should produce a verified backup, working stock PDC, a diagnostic log and successful removal. [Test evidence in German](../vehicle/TESTS.md) · [Next test](https://github.com/alexs2695/bmw-cic-rvc/issues/1)
+The [test record](../vehicle/TESTS.md) in German covers the simulator and local USB tests.

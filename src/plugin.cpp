@@ -29,7 +29,7 @@
 #ifdef E91_QEMU_1019C
 #define PLUGIN_VERSION "0.4-e91-1019c-gf"
 #elif defined(E91_CAR_1019C)
-#define PLUGIN_VERSION "1019C-car 0.5"
+#define PLUGIN_VERSION "1019C-car 0.6"
 #else
 #define PLUGIN_VERSION "0.3"
 #endif
@@ -45,7 +45,7 @@ const long LOOK_MS = 1000;
 
 // One letter for each time HmiMain ended soon after something risky; two switch the plugin off.
 #ifdef E91_CAR_1019C
-const char STRIKES_FILE[] = "/mnt/hbdebug/e91prk-05.strikes";
+const char STRIKES_FILE[] = "/mnt/hbdebug/e91prk-06.strikes";
 #else
 const char STRIKES_FILE[] = "/mnt/hbdebug/parkmenu/strikes";
 #endif
@@ -492,6 +492,7 @@ void listen()
     if (!coded()) {
 #ifdef E91_CAR_1019C
         log_line("observe only, original parking display unchanged");
+        if (pdc_stock_ready()) log_line("Stock PDC observer ready for activation");
 #endif
         log_line("the car's own PDC page is used: off");
         return;
@@ -641,6 +642,7 @@ extern "C" void *parkmenu_create(bmw::IDispatcher &dispatcher, const char *name,
                                  const bmw::Bundle &parameters)
 {
 #ifdef E91_CAR_1019C
+    unlink("/dev/shmem/e91prk.ready");
     log_thread("create " PLUGIN_VERSION);
 #else
     log_thread("create " PLUGIN_VERSION " built " __DATE__ " " __TIME__);
@@ -660,6 +662,9 @@ extern "C" void *parkmenu_create(bmw::IDispatcher &dispatcher, const char *name,
 extern "C" void parkmenu_destroy(void *plugin)
 {
     log_thread("destroy");
+#ifdef E91_CAR_1019C
+    unlink("/dev/shmem/e91prk.ready");
+#endif
     ending = true;
 
     if (worker_started) {

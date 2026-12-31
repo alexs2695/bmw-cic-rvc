@@ -1,61 +1,58 @@
-# BMW CIC Rückfahrkamera
+<h1 align="center">BMW CIC Rückfahrkamera</h1>
 
-[English](README.md) · **Deutsch**
+<p align="center">
+  <a href="README.md">English</a> · <strong>Deutsch</strong>
+</p>
 
-Eine Rückfahrkamera direkt am BMW CIC anschließen und das Livebild neben der serienmäßigen PDC im BMW-Parkmenü anzeigen. Dafür entwickeln wir ein natives Plugin ohne zusätzliches RVC-Modul.
+<p align="center">Das BMW-Parkmenü zeigt das Kamerabild neben der serienmäßigen Einparkhilfe. Die Kamera hängt direkt am CIC.</p>
 
-[Installation](#installation-im-eigenen-bmw) · [Kompatibilität](#kompatibilität) · [Mithelfen](#mithelfen) · [Roadmap](docs/roadmap.de.md) · [Simulation](docs/e91/lab.de.md)
+<p align="center">
+  <strong><a href="https://github.com/alexs2695/bmw-cic-rvc/releases/download/v0.6.0-rc.1/BMW-CIC-RVC-1019C-0.6.0-rc.1.zip">USB-Paket herunterladen</a></strong> ·
+  <a href="#mitentwickeln">Simulator &amp; Entwicklung</a> ·
+  <a href="#installation">Installation</a> ·
+  <a href="docs/roadmap.de.md">Roadmap</a>
+</p>
 
-> **Aktueller Stand** · Die Prüfversion 0.5 für 1019C läuft im Emulator. Der erste Hardwaretest am E91 steht aus. Die dynamischen Hilfslinien im Bild gehören zur Simulation.
+<p align="center">
+  <img src="docs/e91/reverse.png" width="880" alt="Simulierte Rückfahransicht im E91 mit farbigen Hilfslinien und der BMW-Einparkhilfe rechts">
+</p>
 
-![BMW CIC im E91-Emulator mit dynamischen Hilfslinien und PDC vorne und hinten](docs/e91/reverse.png)
+*E91 im Simulator mit 360° Lenkradeinschlag. Rechts siehst du die Abstände vorne und hinten.*
 
-*Simulierter Lenkradeinschlag von +360°. Das CIC zeichnet die Linien unter QNX. Rechts zeigt die BMW-PDC vier Sensoren pro Stoßfänger.*
+## So lief der Test mit meinem E91
 
-<details>
-<summary>Geradeausfahrt und Rückfall auf PDC bei Bildausfall</summary>
+Ich habe die CIC-Software aus meinem BMW E91 im Simulator getestet. Beim Einlegen des Rückwärtsgangs öffnete sich die Kameraansicht. Die Hilfslinien folgten dem Lenkrad und rechts blieben die Abstände der Parksensoren sichtbar.
 
-![Die simulierte Rückfahransicht bei geradem Lenkrad](docs/e91/straight.png)
+Als ich das Kamerabild unterbrach, wechselte das CIC automatisch zur großen Heckansicht der Einparkhilfe. Nach dem Gangwechsel war das Bild wieder da. [Bild bei Videoausfall ansehen](docs/e91/fallback.png)
 
-![Große Heck-PDC nach dem Ausfall des simulierten Videos](docs/e91/fallback.png)
+## Installation
 
-</details>
+**[USB-Paket für CIC 1019C Build 91 herunterladen](https://github.com/alexs2695/bmw-cic-rvc/releases/download/v0.6.0-rc.1/BMW-CIC-RVC-1019C-0.6.0-rc.1.zip)** · [Release und Prüfsumme](https://github.com/alexs2695/bmw-cic-rvc/releases/tag/v0.6.0-rc.1)
+
+Der Download ist eine Prüfversion für den E91. **Der Fahrzeugtest und der Rückbau am echten CIC stehen aus.** Der Stick wurde mit Testdaten geprüft. Die ZIP ist im privaten Repository erhältlich.
+
+1. [CIC-Version und Anschluss prüfen](docs/install.de.md). Die Kamera muss ein CVBS-Bild am Eingang FBAS 1 liefern.
+2. Die ZIP auf einen leeren FAT32-Stick entpacken. Am Prüfstand den Stick einstecken. Er sichert und prüft die Originaldaten vor der Installation.
+3. Nach `DONE install` das CIC neu starten und die Einparkhilfe prüfen. Auf dem Stick `E91/FERTIG.TXT` in `AKTIV.TXT` umbenennen und den Stick erneut einstecken.
+4. Nach `DONE activate` neu starten. Im Stand den Rückwärtsgang einlegen und das Bild prüfen.
+
+[Schritt für Schritt mit demselben Stick](docs/e91/usb.de.md) · [Installation rückgängig machen](docs/e91/usb.de.md#rückbau)
+
+## Mitentwickeln
+
+**Am Rechner ausprobieren.** Starte den [Simulator](docs/e91/lab.de.md) mit deiner eigenen CIC-Software. Gib im Terminal `demo` ein. Mit `bildaus` siehst du, wie die Einparkhilfe bei einem Bildausfall übernimmt.
+
+**Dein CIC hat eine andere Version?** [Melde deine Variante](https://github.com/alexs2695/bmw-cic-rvc/issues/new?template=compatibility.yml). Baureihe, Baujahr und die Softwareversion helfen uns beim nächsten Fahrzeug. Deine Firmware bleibt bei dir.
+
+[Mitwirken und testen](CONTRIBUTING.de.md) · [Checkliste für neue CIC-Versionen](docs/porting.md) · [Problem melden](https://github.com/alexs2695/bmw-cic-rvc/issues/new?template=problem.yml)
 
 ## Kompatibilität
 
-**Entscheidend ist der HmiMain-Build.** Prüfe die vollständige Kennung im vorhandenen Diagnoseprotokoll. Mit einer eigenen `FS0.IMG` kannst du den [1019C-Abgleich](docs/install.de.md#1-welches-cic-habe-ich) auch direkt am Mac machen. Das Baujahr und die Navi-Kartenversion reichen zur Zuordnung nicht aus.
-
-| CIC-Software | Was heute funktioniert | Dein Einstieg |
-|---|---|---|
-| **B1009-500-1019C · Build 91** | E91-Emulator mit PDC und Linien. Fahrzeugversion 0.5 mit Diagnose und Kameraanforderung im Test. | [1019C prüfen](docs/install.de.md) |
-| **B1107-501-1121A** | Das E60-Ausgangsprojekt hat ein FBAS-Testbild in einem Fahrzeug gezeigt. | [Originalprojekt auf Englisch](docs/e91/upstream.md) |
-| **1123L und weitere Builds** | Für jeden Build steht die Prüfung noch aus. | [CIC-Variante melden](https://github.com/alexs2695/bmw-cic-rvc/issues/new?template=compatibility.yml) |
-| **Build unbekannt** | Eine Meldung mit Baureihe und Ausstattung hilft bei der Einordnung. | [Angaben zusammenstellen](CONTRIBUTING.de.md) |
-
-## Installation im eigenen BMW
-
-Für den E91 mit 1019C gibt es vier lokale USB-Pakete für den Prüfstand. **Derzeit gibt es keinen freigegebenen Fahrzeugdownload.** Die Schritte gelten für die Prüfversion 0.5. Für andere Builds kannst du direkt [dein CIC melden](#mithelfen).
-
-1. **CIC und Kamera prüfen.** Vergleiche HmiMain mit dem 1019C-Profil. Die Kamera muss CVBS/FBAS liefern. Prüfe den freien Eingang und die vorhandene PDC. [Kompatibilität und Anschluss](docs/install.de.md)
-2. **Pakete vorbereiten.** Verwende die vier zusammengehörenden Archive aus `vehicle/out/media` oder erzeuge sie mit dem [Fahrzeugbuild](vehicle/README.md). Prüfe `SHA256SUMS.txt`. Entpacke pro leerem FAT32-Stick genau ein Archiv ins Stammverzeichnis.
-3. **Zuerst sichern.** Nutze Paket 01 am Prüfstand mit stabiler Stromversorgung und verfügbarem Wiederherstellungsweg. Kontrolliere `DONE backup` in `RESULT.TXT` und prüfe den Ordner `SAVE/B0001` am Mac. [Backup prüfen](docs/e91/usb.de.md)
-4. **Plugin und Diagnose testen.** Paket 02 prüft ein frisches Backup vor dem Schreiben. Nach `DONE install` das CIC regulär neu starten. Mit Seriencodierung bleibt die bisherige PDC aktiv. Paket 03 exportiert die Messwerte vor dem Abschalten. [Ablauf und Erfolgskontrolle](docs/e91/usb.de.md)
-5. **Rückbau prüfen.** Falls du später das L6-Parkmenü separat aktiviert hast, stelle zuerst die ursprüngliche Codierung wieder her. Nutze Paket 04 derselben Ausgabe. Nach dem Neustart PDC und Warntöne kontrollieren. [Rückbau](docs/e91/usb.de.md#rückbau)
-
-**Wichtig für den ersten Test** · Die Kameraansicht braucht eine passende, separat geprüfte Codierung. Für 1019C steht diese Prüfung am Gerät noch aus. Bei einem CIC ohne funktionierenden Start kann die Wiederherstellung ein externes Programmiergerät erfordern.
-
-## Mithelfen
-
-**Du kannst auch ohne Programmierkenntnisse helfen.** Ein Bericht über dein CIC reicht für den ersten Schritt. Nutze ein vorhandenes Protokoll und trage nur diese Angaben ein.
-
-- Baureihe, Baujahr und Markt, beispielsweise E91 · 2010 · Europa.
-- Vollständige HmiMain-Kennung mit Build und Revision, soweit bekannt.
-- PDC vorne und hinten, PDC-Taste, Kameraanschluss und vorhandene Plugins.
-- Was du tatsächlich beobachtet hast und ob ein Prüfstand verfügbar ist.
-
-[Neue CIC-Variante melden](https://github.com/alexs2695/bmw-cic-rvc/issues/new?template=compatibility.yml) · [Problem melden](https://github.com/alexs2695/bmw-cic-rvc/issues/new?template=problem.yml) · [Mitwirkungsleitfaden](CONTRIBUTING.de.md)
-
-Bitte keine Fahrzeugkennung, Firmware, Flash-Abbilder, Codierdateien oder Rohprotokolle anhängen. Das Formular nimmt auch unbekannte Builds an. Die [Roadmap](docs/roadmap.de.md) zeigt, wann welche Variante ansteht.
+| CIC-Software | Stand |
+|---|---|
+| **B1009-500-1019C · Build 91** | [E91-Testversion](vehicle/TESTS.md) mit Backup, Diagnose und Rückbau. Dynamische Hilfslinien im Simulator. |
+| **B1107-501-1121A** | [E60-Ausgangsprojekt](docs/e91/upstream.md) mit FBAS-Testbild in einem Fahrzeug. |
+| **1123L und weitere Builds** | [Prüfung je Softwarestand](docs/roadmap.de.md) nach der 1019C-Abnahme. |
 
 ## Erster Test ohne Fahrzeug
 
@@ -74,6 +71,6 @@ Die Ausgabe enthält `54050 points, 1081 steering angles OK` und ein `OK` für G
 
 ## Entwicklung und Quellen
 
-Die [Roadmap](docs/roadmap.de.md) führt von der Sicherung bis zum Livebild und den Hilfslinien auf 1019C. Danach folgt der erste weitere Port. Für Codebeiträge gibt es die [Checkliste für neue Varianten](docs/porting.md) und die [Testnachweise](vehicle/TESTS.md).
+Die [Roadmap](docs/roadmap.de.md) zeigt den Stand der Tests und die nächsten CIC-Versionen. Für Codebeiträge gibt es die [Checkliste für neue Varianten](docs/porting.md) und die [Testnachweise](vehicle/TESTS.md).
 
 Grundlage ist [bmw-e60-parkmenu von mr-perfekt](https://github.com/mr-perfekt/bmw-e60-parkmenu/tree/342dd0a74d73e7ebe8f4fca6d8a551e5d22ba103). Der E91-Test nutzt den [BMW CIC Emulator](https://github.com/isaacrivas10/bmw-cic-emulator). Die Bilder zeigen den lokalen Emulator mit simulierten Daten. BMW und CIC gehören den jeweiligen Rechteinhabern. Eigenständiges Projekt unter [GPL-3.0](LICENSE).

@@ -30,7 +30,7 @@ limactl shell bmw-cic -- docker run --rm --platform linux/386 --network none \
     '
 python3 -I tools/check_imports.py "$work/PRK/ParkingMenu.so" "$libs/libAppFramework.A.so" \
     "$libs/libCoreFramework.A.so" "$libs/libecpp-ne.so.4" "$libs/libc.so.2" "$libs/libm.so.2"
-cp vehicle/installer.c "$work/vehicle/"
+cp vehicle/installer.c vehicle/transaction.inc "$work/vehicle/"
 python3 -I vehicle/make_payload.py "$work" "$libs/../../usr/Hmi/bin/HmiMain"
 limactl shell bmw-cic -- docker run --rm --platform linux/386 --network none \
     -v "$sdk:/sdk:ro" -v "$work:/work" -w /work --entrypoint /bin/sh \

@@ -1,6 +1,6 @@
-# Parkmenü 1019C-car 0.5
+# Parkmenü 1019C-car 0.6
 
-Fahrzeugkandidat für den lokalen E91, bislang ausschließlich offline und in QEMU getestet. [Anleitung und Rückweg](../docs/e91/usb.de.md) und [Testnachweise](TESTS.md).
+E91-Prüfversion mit einem USB-Stick für Installation, Aktivierung, Diagnose und Rückbau. Fahrzeugtest und Rückbau am echten CIC stehen aus. [Anleitung und Rückweg](../docs/e91/usb.de.md) und [Testnachweise](TESTS.md).
 
 ## Build
 
@@ -17,7 +17,7 @@ python3 vehicle/tests/test_backup.py
 python3 vehicle/tests/test_media.py
 ```
 
-Der Compiler im netzlosen Container erzeugt eine SH-4-Bibliothek mit `E91_CAR_1019C` und zwei eigenständige Werkzeuge. Nur `MAINT` gelangt in die Archive in `vehicle/out/media`. Der USB-Starter verwendet den unveränderten Paketgenerator des Projekts. `REHEARSE` ist für ein simuliertes Dateisystem gebaut und kann keine Partition einhängen. Die generierte Datei `payload.h` enthält die Plugin-Dateien und einen Versionsabgleich für den Abschnitt der originalen HmiMain im 128-MiB-Abbild. Der Build verlangt den SHA-256-Wert der lokal gesicherten HmiMain. Identitätsprüfung und CRC32 schützen vor Verwechslungen und Übertragungsfehlern. Sie authentifizieren keinen fremden Stick.
+Der Compiler im netzlosen Container erzeugt eine SH-4-Bibliothek mit `E91_CAR_1019C` und zwei eigenständige Werkzeuge. Nur `MAINT` gelangt in die Archive in `vehicle/out/media`. Der USB-Starter verwendet den unveränderten Paketgenerator des Projekts. `REHEARSE` ist für ein simuliertes Dateisystem gebaut und kann keine Partition einhängen. Der Builder erzeugt eine ZIP in `vehicle/out/media`. Die generierte Datei `payload.h` enthält die Plugin-Dateien und einen Versionsabgleich für den Abschnitt der originalen HmiMain im 128-MiB-Abbild. Der Build verlangt den SHA-256-Wert der lokal gesicherten HmiMain. Identitätsprüfung und CRC32 schützen vor Verwechslungen und Übertragungsfehlern. Sie authentifizieren keinen fremden Stick.
 
 Für die zwei temporären Testsitzungen in derselben Umgebung wie beim Parkmenü-Starter mit den vorhandenen lokalen E91-Eingaben ausführen.
 
@@ -34,5 +34,15 @@ export PYTHONPATH="$EMU/emulator:$HOME/Library/Caches/bmw-cic-emulator/park-rend
 * Der Code nimmt ausschließlich die BMW-Eigenschaften für PDC, Gang und Lenkwinkel entgegen. Die Rohwerte des Lenkwinkels werden in der Diagnose ausgewiesen. Eine Kalibrierung und verlässliche Gültigkeitsprüfung fehlen noch. Der Fahrzeugbuild bindet weder die QEMU-Videoregister noch die simulierte Lenkung oder den Grafikhelfer ein.
 * Der Port übernimmt die bestehende interne Parkmenü-Ansteuerung. Bei passender Codierung setzt er die internen BMW-Anzeigewerte und lässt HmiMain den Videoeingang anfordern. Die bestehenden Sicherheitsprüfungen für den Build und die Objektstrukturen bleiben aktiv. Eine sichere Umschaltung auf die Serien-PDC bei Ausfall eines separat codierten Parkmenüs ist noch nicht nachgewiesen.
 * Der Installer öffnet `/dev/fs0` ausschließlich lesend. Bei jeder Neuinstallation wird das aktuelle Gesamtbild auf einen frischen USB-Pfad gesichert und vollständig gegen einen zweiten Lesedurchgang geprüft. Die Zieldateien werden einzeln bereitgestellt und zurückgelesen. Das Manifest erscheint zuletzt. Der Rückbau akzeptiert nur den bekannten Bestand inklusive Kennung oder dessen erkennbare Teilmenge. Fremde oder beschädigte Bestände verlangen eine manuelle Prüfung.
-* Ein Stromausfall lässt sich nicht durch Signalbehandlung absichern. Zwischen Ordneranlage und Kennung kann ein nicht zuordenbarer Ordner zurückbleiben. Der Installer löscht ihn nicht automatisch. Bei unbekanntem Status den Schreibschutz von EFS und den Inhalt des Zielordners fachkundig prüfen lassen. Die Rückkehr zur vorherigen Codierung obliegt der Stelle, die diese gegebenenfalls separat geändert hat.
-* Die vier ZIPs gehören zusammen. Keine Rohabbilder, Codierdaten oder Fahrzeugprotokolle in Git ablegen.
+* Ein Stromausfall lässt sich nicht durch Signalbehandlung absichern. Zwischen Ordneranlage und Kennung kann ein nicht zuordenbarer Ordner zurückbleiben. Der Installer löscht ihn nicht automatisch. Bei unbekanntem Status den Schreibschutz von EFS und den Inhalt des Zielordners fachkundig prüfen lassen. Bei fremden Codieränderungen wird der Rückbau abgebrochen.
+* Die ZIP und ihre Prüfsumme gehören zusammen. Keine Rohabbilder, Codierdaten oder Fahrzeugprotokolle in Git ablegen.
+
+## Ein Stick für alle Aktionen
+
+Der [USB-Starter](launcher.sh) wählt genau eine Aktion anhand des Dateinamens in `E91`. Er benennt die Datei vor dem Aufruf in `FERTIG.TXT` um. `RESULT.TXT` hält den Ausgang fest. Der Stick startet keine zweite Aktion ohne eine neue Auswahl.
+
+Die [Transaktion](transaction.inc) sichert die HMI- und ExBox-Blöcke für den Rückbau zusätzlich im lokalen Datensatz `/mnt/hbdebug/e91prk-06.orig`. Bei Aktivierung vergleicht der Helfer die USB-Sicherung erneut mit dem Datensatz. Der Plugin-Start mit Serien-PDC legt nach Prüfung der Dienste `/dev/shmem/e91prk.ready` an. Die Aktivierung benötigt dieses Signal und die passende Sicherung.
+
+Für 1019C setzt die Aktivierung in ExBox den Kameraeingang FBAS 1, die Rückfahransicht und die senkrechte Darstellung. Die Freigabe des L6-Parkmenüs erfolgt zuletzt. Der Rückbau beginnt mit dieser Freigabe. Die Sensorzahl und andere Einstellungen bleiben erhalten. Die Prüfung erwartet vier Sensoren vorne und vier hinten. `REMOTE_HMI` muss bereits aktiv sein.
+
+Die Fahrzeugfassung liest die Codierung nach jeder Änderung erneut aus. Die Schreiberoutine verwendet den Codierdienst des CIC. Die Tests ersetzen diesen Dienst durch Dateien in einem temporären Verzeichnis. Ein Abgleich der Diagnosekonsistenz am realen Gerät steht aus. [Technischer Hintergrund](https://github.com/isaacrivas10/bmw-cic-emulator/blob/main/docs/research/CODING-WRITE-PATH.md)

@@ -1,38 +1,67 @@
-# USB backup, installation and removal
+# USB installation for BMW CIC 1019C
 
-The experimental 0.5 build targets CIC B1009-500-1019C, Build 91, revision 41787. The tests used macOS and the QNX emulator. Physical CIC testing is pending. Start with the backup on a bench with stable power and an independent recovery method. An interrupted flash write can prevent startup and make USB recovery unavailable.
+**English** · [Deutsch](usb.de.md) · [Check your CIC](../install.md) · [Download the ZIP](https://github.com/alexs2695/bmw-cic-rvc/releases/download/v0.6.0-rc.1/BMW-CIC-RVC-1019C-0.6.0-rc.1.zip)
 
-## Preparing the media
+**Test build 0.6.0-rc.1 for the E91 with B1009-500-1019C Build 91, revision 41787.** Installation, activation and restoration have been exercised with test data. The vehicle test and removal on the physical CIC are pending.
 
-Build the four matched archives using the [development guide](../../vehicle/README.md) in German. Keep the matching removal archive. The installer stores a verified backup before each fresh installation. BMW's USB launcher may have already saved its script to the persistence partition when that backup starts.
+## Before you connect the drive
 
-Use one archive per empty FAT32 drive with at least 200 MB free. Check the hashes in `vehicle/out/media/SHA256SUMS.txt`. Extract the contents to the drive root. The root must contain `copie_scr.sh`, `E91/MAINT` and `E91/READY.TXT`.
+- Check your firmware and stock parking sensors. This build expects four sensors at each end, plugin loading enabled (`REMOTE_HMI`) and stock parking settings without an existing camera or Top View.
+- For activation, check that the camera supplies CVBS on the free FBAS 1 input. [Wiring and firmware check](../install.md)
+- Use a bench with stable power and an independent recovery path. A CIC that cannot boot after a failed write may require an external programmer.
+- Download the [ZIP](https://github.com/alexs2695/bmw-cic-rvc/releases/download/v0.6.0-rc.1/BMW-CIC-RVC-1019C-0.6.0-rc.1.zip) and [checksum](https://github.com/alexs2695/bmw-cic-rvc/releases/download/v0.6.0-rc.1/SHA256SUMS.txt) from the same private release. Repository access is required.
 
-| Archive | Operation | Completion in `RESULT.TXT` |
-|---|---|---|
-| `01-Backup-backup.zip` | Save flash and coding data | `DONE backup` |
-| `02-Installation-install.zip` | Verify compatibility, back up, install | `DONE install` |
-| `03-Diagnose-logs.zip` | Export session data to `LOG0001/PARK.TXT` or the next available folder | `DONE logs` |
-| `04-Rueckbau-remove.zip` | Remove the matching plugin files | `DONE remove` |
+## 1. Prepare the drive
 
-## Checking the backup
+Extract the ZIP to an empty FAT32 drive with at least 200 MB free. Check the drive root in Finder or Explorer.
 
-1. Wait until the CIC has fully started, then use its direct USB port. The launcher renames `READY.TXT` to `USED.TXT` before execution. Use the bench service console to confirm the final status in `RESULT.TXT` before removing the drive. The two flash reads can take several minutes. Stop on `ERROR`, `STOP`, `CRITICAL` or missing completion.
-2. Copy the complete `SAVE/B0001` folder, or the next numbered folder, to private storage. A complete backup contains `FS0.IMG`, `HMI.BIN`, `EXBOX.BIN` and `OK.TXT`. An image ending in `.PRT` is incomplete.
-3. On macOS open `vehicle/Backup-pruefen.command` and select the folder. The checker verifies the 134,217,728-byte image, CRC32 values for all three data files and the HmiMain SHA-256 digest. Keep the resulting image digest with your private copy. Backups contain sensitive data.
+```text
+copie_scr.sh
+LIESMICH.TXT
+E91/
+  INSTALL.TXT
+  MAINT
+```
 
-## Installation and diagnostics
+The filename in `E91` selects what happens when you connect the drive. **For backup only**, rename `INSTALL.TXT` to `BACKUP.TXT` before connecting it. For installation, leave its name unchanged.
 
-The installer checks HmiMain, plugin loading, free space and ownership of the destination. It compares a fresh flash image to a second read before writing the new `PRK` files. An identical installation reports `ALREADY INSTALLED`. After completion, remove the drive and restart the CIC normally.
+## 2. Install and check the backup
 
-Keep the original PDC coding for the first test. The plugin reports `observe only` and records PDC, gear and raw steering values. With compatible parking menu and camera coding it can request the native FBAS view. The vehicle build still needs steering calibration and validation of signal loss. Dynamic lines are currently limited to the emulator.
+1. Wait until the CIC has fully started. Insert the drive into the direct CIC USB port in the glove box.
+2. The installer checks the firmware and saves the flash image and both coding blocks. It reads the flash a second time and compares it with the USB copy before installing. The first step preserves the parking menu settings.
+3. The copy may take several minutes. Use the bench service console to check the last line of `RESULT.TXT`. Wait for `DONE install` or `DONE backup`. The file `FERTIG.TXT` indicates that the command was accepted. Stop if you see `STOP`, `ERROR`, `CRITICAL` or no completion message.
+4. Remove the drive after completion. Copy the full `SAVE/B0001` folder, or the latest numbered folder, to your Mac. A complete backup contains `FS0.IMG`, `HMI.BIN`, `EXBOX.BIN` and `OK.TXT`. Keep these files private.
+5. On the Mac, use [Backup-pruefen.command](../../vehicle/Backup-pruefen.command) from the `vehicle` directory with `check_backup.py` beside it. Select the backup folder. The checker verifies sizes, checksums and the HmiMain version. Leave a copy on the drive.
 
-Export the log using archive 03 before powering down. The RAM log starts over at about 128 KiB. A gear value of −1 means unavailable. `steerRaw` contains raw fields.
+For backup only, stop here. To install later, rename `FERTIG.TXT` to `INSTALL.TXT`. The installer creates a new backup folder.
+
+## 3. Activate the camera
+
+1. Restart the CIC normally and confirm that stock PDC and the warning tones work.
+2. On your computer, rename **`E91/FERTIG.TXT` to `E91/AKTIV.TXT`**. Change only the name. If extensions are hidden, rename `FERTIG` to `AKTIV`.
+3. Reinsert the same drive. The installer checks the running plugin and the backup, then enables the input and parking menu. It reads the settings back after each change.
+4. Wait for `DONE activate`. Remove the drive, restart the CIC and test the reverse view, PDC, warning tones and iDrive switching with the vehicle secured.
+
+Dynamic guides are available in the [simulator](lab.md). The vehicle build uses the BMW parking view. Calibration and physical video-loss detection are tracked in the [roadmap](../roadmap.md).
 
 ## Removal
 
-Restore any separately changed parking menu coding first and check the original PDC page. Without the plugin, active L6 menu coding can leave the car without the PDC display.
+1. Rename `E91/FERTIG.TXT` to **`E91/RUECK.TXT`**. Use the matching installer version.
+2. Reinsert the drive into the running CIC. The installer reads the original settings from its local recovery record. It restores and checks the coding before removing the plugin.
+3. Wait for `DONE remove`. Remove the drive, restart and verify stock PDC, warning tones and any installed features such as CarPlay.
 
-Use archive 04 from the matching build on a fresh drive. The tool checks the ownership marker and file contents before removing the manifest and the remaining plugin files. It stops on foreign content. After `DONE remove`, remove the drive and restart normally. Check PDC, warning tones and CarPlay.
+The tool stops on unrelated changes or a damaged recovery record. The original USB backup remains available. The BMW USB launcher may save its script before the backup begins. Removal covers the plugin files and the affected settings.
 
-The USB procedure removes the plugin. Restoring an unbootable unit may require an external programmer. Keep the original backup separate from the new ones. [German instructions](usb.de.md) · [Test record in German](../../vehicle/TESTS.md)
+## Diagnostics and other actions
+
+| Filename in `E91` | Action | Last line of `RESULT.TXT` |
+|---|---|---|
+| `BACKUP.TXT` | Backup only | `DONE backup` |
+| `INSTALL.TXT` | Back up and install | `DONE install` |
+| `AKTIV.TXT` | Activate the camera and parking menu | `DONE activate` |
+| `LOG.TXT` | Export session data | `DONE logs` |
+| `RUECK.TXT` | Restore coding and remove the plugin | `DONE remove` |
+
+For each action rename `FERTIG.TXT` once. Export the log before shutdown. The result is in `LOG0001/PARK.TXT` or the next available folder. Restart clears the log in RAM.
+
+[Test record in German](../../vehicle/TESTS.md) · [Build guide in German](../../vehicle/README.md) · [CIC USB launcher](https://github.com/isaacrivas10/bmw-cic-emulator/tree/main/car/usb)

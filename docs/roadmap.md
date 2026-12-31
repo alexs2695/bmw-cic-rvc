@@ -4,15 +4,15 @@
 
 **B1009-500-1019C Build 91 on the E91 comes first.** Start with [#1](https://github.com/alexs2695/bmw-cic-rvc/issues/1) to verify the backup and recovery path on the bench. In parallel, [#4](https://github.com/alexs2695/bmw-cic-rvc/issues/4) checks the fitted camera signal and input. Collect the samples for #3 during the installation in #2, before removing the plugin.
 
-[Vehicle build 0.5](../vehicle/TESTS.md) includes diagnostics, verified backup and removal in a test environment. [Simulator 0.4](e91/lab.md) already shows moving guides. The versions below are targets. GitHub issues track progress.
+The [0.6.0-rc.1 test release](https://github.com/alexs2695/bmw-cic-rvc/releases/tag/v0.6.0-rc.1) includes one USB package for backup, installation, camera coding, diagnostics and removal. The [simulator](e91/lab.md) shows the moving guides. The vehicle test and rollback on the physical CIC are pending. [Test evidence](../vehicle/TESTS.md)
 
 ## Milestones and sequence
 
 | Target | Expected result | Issues in order |
 |---|---|---|
-| [0.6 · 1019C](https://github.com/alexs2695/bmw-cic-rvc/milestone/1) | Verified backup, diagnostics with stock PDC and removal on the E91 bench. | [#1](https://github.com/alexs2695/bmw-cic-rvc/issues/1) Backup · [#2](https://github.com/alexs2695/bmw-cic-rvc/issues/2) Install and remove · [#3](https://github.com/alexs2695/bmw-cic-rvc/issues/3) Signals · [#4](https://github.com/alexs2695/bmw-cic-rvc/issues/4) Camera input |
+| [0.6 · 1019C](https://github.com/alexs2695/bmw-cic-rvc/milestone/1) | Verified backup, diagnostics with stock PDC and removal on the E91 bench. | [#17](https://github.com/alexs2695/bmw-cic-rvc/issues/17) USB package · [#1](https://github.com/alexs2695/bmw-cic-rvc/issues/1) Backup · [#2](https://github.com/alexs2695/bmw-cic-rvc/issues/2) Install and remove · [#3](https://github.com/alexs2695/bmw-cic-rvc/issues/3) Signals · [#4](https://github.com/alexs2695/bmw-cic-rvc/issues/4) Camera input |
 | [0.7 · 1019C](https://github.com/alexs2695/bmw-cic-rvc/milestone/2) | Live FBAS next to PDC and rear PDC fallback on signal loss. | [#5](https://github.com/alexs2695/bmw-cic-rvc/issues/5) Live video · [#6](https://github.com/alexs2695/bmw-cic-rvc/issues/6) Signal loss · [#7](https://github.com/alexs2695/bmw-cic-rvc/issues/7) Acceptance |
-| [0.8 · 1019C](https://github.com/alexs2695/bmw-cic-rvc/milestone/3) | Calibrated guides on hardware and a complete test with a matching set of USB packages. | [#8](https://github.com/alexs2695/bmw-cic-rvc/issues/8) Steering · [#9](https://github.com/alexs2695/bmw-cic-rvc/issues/9) Graphics · [#10](https://github.com/alexs2695/bmw-cic-rvc/issues/10) Calibration · [#11](https://github.com/alexs2695/bmw-cic-rvc/issues/11) Guides · [#12](https://github.com/alexs2695/bmw-cic-rvc/issues/12) Full test |
+| [0.8 · 1019C](https://github.com/alexs2695/bmw-cic-rvc/milestone/3) | Calibrated guides on hardware and a complete test with one matched USB package. | [#8](https://github.com/alexs2695/bmw-cic-rvc/issues/8) Steering · [#9](https://github.com/alexs2695/bmw-cic-rvc/issues/9) Graphics · [#10](https://github.com/alexs2695/bmw-cic-rvc/issues/10) Calibration · [#11](https://github.com/alexs2695/bmw-cic-rvc/issues/11) Guides · [#12](https://github.com/alexs2695/bmw-cic-rvc/issues/12) Full test |
 | [0.9 · Other builds](https://github.com/alexs2695/bmw-cic-rvc/milestone/4) | Separate checks for each build. Start with 1123L, then compare 1121A and rank further candidates. | [#13](https://github.com/alexs2695/bmw-cic-rvc/issues/13) Test criteria · [#14](https://github.com/alexs2695/bmw-cic-rvc/issues/14) 1123L · [#15](https://github.com/alexs2695/bmw-cic-rvc/issues/15) 1121A · [#16](https://github.com/alexs2695/bmw-cic-rvc/issues/16) Next builds |
 
 ## Acceptance criteria
@@ -27,6 +27,6 @@
 
 ## Evidence for each build
 
-Record the commit, HmiMain build, vehicle, test environment and checksums for all four packages. For each feature distinguish host tests, emulation, bench tests and vehicle observations. Results apply to the tested combination. Update both READMEs and the relevant guides when a target passes.
+Record the commit, HmiMain build, vehicle, test environment and the checksum for the USB archive. For each feature distinguish host tests, emulation, bench tests and vehicle observations. Results apply to the tested combination. Update both READMEs and the relevant guides when a target passes.
 
 [Contribute](../CONTRIBUTING.md) · [Technical checklist](porting.md)

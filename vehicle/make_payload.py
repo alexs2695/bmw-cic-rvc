@@ -16,10 +16,10 @@ def emit(work, hmi):
     if len(data) != HMI_SIZE or hashlib.sha256(data).hexdigest() != HMI_SHA256:
         raise ValueError("Wrong 1019C HMI")
     files = {name: (work / "PRK" / name).read_bytes() for name in NAMES}
-    if b"1019C-car 0.5" not in files[NAMES[0]] or b"fake-mtp" in files[NAMES[0]]:
+    if b"1019C-car 0.6" not in files[NAMES[0]] or b"fake-mtp" in files[NAMES[0]]:
         raise ValueError("Vehicle build required")
     version = hashlib.sha256(b"".join(files.values())).hexdigest()
-    marker = f"E91 PRK 1019C-car 0.5 {version}\n".encode()
+    marker = f"E91 PRK 1019C-car 0.6 {version}\n".encode()
     records = {"E91.OWN": marker, **files}
     with (work / "vehicle/payload.h").open("w") as out:
         print(f"#define IMAGE_SIZE {FLASH_SIZE}u\n#define HMI_START {HMI_START}u", file=out)

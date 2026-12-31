@@ -1,4 +1,26 @@
-# Prüfprotokoll · CIC 1019C-car 0.5
+# Prüfprotokoll · 1019C-car 0.6.0-rc.1
+
+**Fahrzeugtest und Rückbau am echten CIC stehen aus.** Der [USB-Release](https://github.com/alexs2695/bmw-cic-rvc/releases/tag/v0.6.0-rc.1) ist eine Prüfversion für den E91 mit 1019C Build 91. Der getestete Ablauf verwendet ein einziges Archiv.
+
+| Prüfung | Ergebnis |
+|---|---|
+| Mac · 128 MiB | Eine lokale Kopie des vorhandenen Flash-Abbilds diente als schreibgeschütztes Testgerät. Die PDC-Codierung im Test war synthetisch. Sicherung und Original waren bytegleich. Die Aktivierung änderte nur die vorgesehenen Werte. Nach dem Rückbau entsprach der gesamte ExBox-Block wieder dem Ausgangszustand. |
+| Installer und ZIP | 20 Tests für den Installer, je ein Test für Sicherungsprüfung und USB-Starter. Fehlende und beschädigte Sicherungen, falsche Software, fremde Dateien, Mehrfachaufrufe und unterbrochene Codierung wurden geprüft. |
+| QNX mit Serien-PDC | Lauf 20261231T005916. Das Fahrzeug-Plugin meldete Bereitschaft. Der aus der ZIP dekodierte Starter führte im temporären Dateisystem Installation, Aktivierung, Diagnose und Rückbau aus. Die Testfassung ersetzte den Gerätespeicher durch eine separate HmiMain und die Codierblöcke durch Dateien. |
+| QNX mit aktivem Parkmenü | Lauf 20261231T010042. Der Fahrzeugbuild öffnete bei simuliertem Rückwärtsgang das Kamerafenster. PDC-Abstände und Gangwechsel wurden erkannt. Der echte FBAS-Eingang lässt sich damit nicht prüfen. |
+| Abschluss | Beide QNX-Läufe endeten mit null HMI-Neustarts, null Änderungen am emulierten Flash und null Schreibvorgängen im simulierten Codierspeicher. Schreibtests liefen ausschließlich auf temporären Dateien. |
+
+Das physische USB-Verhalten, die Änderungen am Codierdienst, das Livebild und die Serien-PDC nach dem Rückbau müssen am Gerät bestätigt werden. [Prüfschritte](../docs/roadmap.de.md) · [USB-Anleitung](../docs/e91/usb.de.md)
+
+### Prüfsummen der Testversion
+
+```text
+d698dfcacf12f6306fa6da2c16f20c2099df0f72d37381b99cb95de6e1575ff9  BMW-CIC-RVC-1019C-0.6.0-rc.1.zip
+d5b0a2eeea85f84183ec2da4e1651259bbf9ce8cec6d4d663519289f75e8b696  MAINT
+c1c1c77969e463db55a6dc2a1e5667e4675c3b7fac42dc6da54301992b73f892  ParkingMenu.so
+```
+
+## Frühere Version 0.5
 
 Stand 30.12.2026. Keine Verbindung zum Fahrzeug, keine Änderung an der vorhandenen Sicherung. Die folgenden Tests liefern keinen Nachweis für den realen USB-Start, einen Stromausfall, die Schreibbarkeit der echten EFS-Partition oder ein reales Kamerabild.
 
@@ -15,7 +37,7 @@ Stand 30.12.2026. Keine Verbindung zum Fahrzeug, keine Änderung an der vorhande
 
 Beide finalen QNX-Läufe endeten mit **0 HMI-Neustarts, 0 geänderten Flash-Einheiten, 0 EFS-Schreibfenstern und 0 Codierschreibvorgängen**. Diese Werte betreffen den Emulator. Der reale Installer benötigt bei Installation und Rückbau ein beschreibbares EFS-Fenster.
 
-## SHA-256 der ausgelieferten Binärdateien
+### SHA-256 der Binärdateien von 0.5
 
 ```text
 9d773fda92d8543e81d03a69176ee205a22b45a868e9d85a63b0235d375e8b8e  ParkingMenu.so
