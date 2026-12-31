@@ -39,7 +39,7 @@ This test build requires four front and four rear parking sensors. Check your CI
   <img src="docs/e91/menu-en.png" width="880" alt="English USB menu in the E91 emulator with plugin installation selected and a note about the automatic backup">
 </p>
 
-1. [Check your CIC version and wiring](docs/install.md). The camera must supply CVBS on FBAS 1.
+1. [Check your CIC version](docs/install.md#1-identify-your-cic). Follow the illustrated guides for [RCA to Quadlock](docs/install.md#rca-to-quadlock) and [camera power](docs/install.md#camera-power-supply). The camera must supply CVBS on FBAS 1.
 2. Extract the ZIP directly onto an empty FAT32 drive. At the bench, wait for the CIC to finish booting and plug the drive into the glovebox USB port.
 3. Turn the iDrive controller to **Install plugin** and press it. Turn to **Confirm** and press again. The progress bar tracks the backup, verification and plugin installation.
 4. When the bar reaches **100%** and **Plugin installed** appears, close the menu, unplug the drive and restart the CIC. Check the parking sensors and reinsert the same drive.

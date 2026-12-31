@@ -39,7 +39,7 @@ Die Prüfversion setzt vier Parksensoren vorne und vier hinten voraus. Prüfe di
   <img src="docs/e91/menu.png" width="880" alt="USB-Menü im E91-Emulator mit ausgewählter Plugin-Installation und Hinweis auf das automatische Backup">
 </p>
 
-1. [CIC-Version und Anschluss prüfen](docs/install.de.md). Die Kamera muss CVBS am Eingang FBAS 1 liefern.
+1. [CIC-Version prüfen](docs/install.de.md#1-welches-cic-habe-ich). Die Bilder zeigen den Anschluss von [Cinch auf Quadlock](docs/install.de.md#cinch-auf-quadlock) und die [Stromversorgung der Kamera](docs/install.de.md#stromversorgung-der-kamera). Die Kamera muss CVBS am Eingang FBAS 1 liefern.
 2. Die ZIP direkt auf einen leeren FAT32-Stick entpacken. Am Prüfstand das CIC vollständig hochfahren lassen und den Stick im Handschuhfach einstecken.
 3. Im Menü mit iDrive **Plugin installieren** wählen. Drücken, auf **Bestätigen** drehen und erneut drücken. Der Balken zeigt den Fortschritt von der Sicherung bis zur Prüfung des Plugins.
 4. Bei **100 %** und **Plugin installiert** das Menü schließen, den Stick abziehen und das CIC neu starten. Die Einparkhilfe prüfen. Denselben Stick erneut einstecken.

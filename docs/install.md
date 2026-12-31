@@ -36,9 +36,41 @@ A different digest means the expected 1019C region is missing or differs. Stop t
 
 ## 2. Check the camera and stock PDC
 
-Check front and rear PDC. Use a video tester or monitor at the end of the camera cable. The CIC input expects standard-definition CVBS/FBAS. For a switchable camera, follow its manufacturer's instructions. A passive RCA lead cannot convert AHD. [Decoder reference](https://www.analog.com/en/products/adv7180.html)
+Check the factory parking sensors at both ends of the car. Secure the vehicle against rolling. [RCA to Quadlock](#rca-to-quadlock) · [Camera power supply](#camera-power-supply)
 
-FBAS 1 is a candidate for the E91. The documented assignment on the 40-pin A42*1B connector is **18 for FBAS+, 28 for FBAS− and 27 for the shield**. Verify numbering and availability on the specific harness. Keep power and video separate. Identify any source already connected to that input. [BMW installation reference, p. 25](https://www.motor-talk.de/forum/aktion/Attachment.html?attachmentId=733452#page=25)
+### RCA to Quadlock
+
+1. **Check the video signal.** Power the camera as specified by its manufacturer. First connect the yellow RCA plug behind the CIC to a video tester. Look for a steady **CVBS (FBAS)** picture in PAL or NTSC. If the tester shows AHD, follow the camera instructions to switch to CVBS and test again. A passive adapter cannot convert AHD. [Decoder reference](https://www.analog.com/en/products/adv7180.html)
+2. **Check the input.** Version 0.6.0 selects FBAS 1. Compare the 40-pin Quadlock (X13812 / A42\*1B) with the wiring diagram for your E91. The illustration applies to a confirmed, unused input. If any contacts are occupied, identify the existing source before connecting the camera. [BMW installation guide, pp. 6 and 12](https://www.e90post.com/forums/attachment.php?attachmentid=1164691&d=1425036692#page=6)
+
+![RCA plug and adapter socket. Yellow leads to pin 18, blue to pin 28. Pin 27 is marked separately for the shield.](e91/cinch-rca.png)
+
+3. **Check the adapter.** Use a female RCA socket with a compatible CIC harness. Check the wiring with a continuity tester while the adapter is unplugged. The colors in the drawings identify the functions.
+
+| Adapter connection | Quadlock | Function |
+|---|---|---|
+| RCA center contact | **18** | FBAS+ · Video signal |
+| RCA outer ring | **28** | FBAS− · Video return |
+| Separate harness shield as specified by the adapter diagram | **27** | Shield |
+
+**Keep 12 V off the video pins.** If the adapter has only two video wires, leave pin 27 empty. Do not bridge pins 27 and 28. Keep the video return separate from chassis ground. Insulate any unused auxiliary wire on the RCA cable at both ends.
+
+![Quadlock with pins 18, 28 and 27 highlighted. The CIC socket is on the left and the mirrored contact side of the harness plug is on the right.](e91/quadlock-fbas1.en.png)
+
+4. **Connect the plug.** Disconnect power following BMW's procedure before removing or inserting terminals. With the same top edge facing up, the wire side of the plug matches view A. The contact side is mirrored as shown in view B. Check the numbers molded into the housing. Lock the terminals into place, secure the insert and plug the yellow RCA lead into the adapter socket. [Connector view, figure 3 on page 10](https://www.bmwcustomretrofit.com/Manuals/Extended_BMW_Exx_CIC_Camera_Emulator_Rev_2.pdf#page=10)
+
+### Camera power supply
+
+The drawing applies to cameras rated by the manufacturer for **12 V automotive use**. Check the voltage, polarity and current draw of your model. Choose **one** of the two sources. Fuse the positive lead as close to the power tap as possible. Size the fuse for the manufacturer's specifications and the wire gauge.
+
+![Two alternative power sources. A shows switched power from the fuse box behind the glovebox and a chassis ground. B shows power and ground from the socket on the left of the trunk. Both positive leads are fused.](e91/camera-power.en.png)
+
+- **A · Passenger-side fuse box.** Use the fuse chart behind the glovebox to identify a suitable switched accessory circuit. Fit a compatible fuse tap with a separate fuse for the camera and retain the original fuse. Connect the negative lead to a designated chassis ground point. [BMW owner's manual, p. 236](https://www.carmanualsonline.info/bmw-3-series-2010-owners-manual/?srch=glove+box)
+- **B · 12 V socket on the left side of the trunk.** If the socket is fitted and switched, use a matching plug with a fused output. Run both positive and negative leads from the plug to the camera. A correctly rated fuse inside the plug can protect the outgoing cable. [BMW E91 Sports Wagon, p. 18](https://bmwtechinfo.bmwgroup.com/sib_attachments/B061105E91SportWagon.pdf#page=18)
+
+**Measure before installation.** Check the voltage at the camera under load, including with the engine running. With the ignition on, the camera needs power even when you open the parking view using the PDC button. Lock the car, let it go to sleep and confirm that the supply switches off. Choose a different source if voltage remains.
+
+*The project illustrations show the wiring schematically. Use your vehicle's fuse chart to locate the correct fuse.*
 
 ## 3. Prepare the USB drive
 

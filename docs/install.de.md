@@ -36,9 +36,41 @@ Eine abweichende Prüfsumme bedeutet, dass der erwartete 1019C-Bereich fehlt ode
 
 ## 2. Kamera und Serien-PDC prüfen
 
-Prüfe zuerst die vorhandene PDC in beiden Richtungen. Teste das Kamerasignal am Ende des verlegten Kabels mit einem Monitor oder Tester. Der CIC-Eingang erwartet CVBS/FBAS in Standardauflösung. Bei einer umschaltbaren Kamera die genaue Herstelleranleitung für die Auswahl des Signals verwenden. Ein passives Cinchkabel kann AHD nicht umwandeln. [Decoder-Referenz](https://www.analog.com/en/products/adv7180.html)
+Prüfe zuerst die serienmäßige Einparkhilfe vorne und hinten. Sichere das Fahrzeug gegen Wegrollen. [Cinch auf Quadlock](#cinch-auf-quadlock) · [Stromversorgung der Kamera](#stromversorgung-der-kamera)
 
-Für den E91 ist FBAS 1 ein Kandidat. Die dokumentierte Zuordnung am 40-poligen Stecker A42*1B lautet **18 für FBAS+, 28 für FBAS− und 27 für den Schirm**. Gleiche die Nummerierung und die Belegung mit dem konkreten Kabelbaum ab. Versorgung und Videosignal getrennt führen. Prüfe bei belegtem Eingang zuerst die vorhandene Quelle. [BMW-Einbauanleitung, Seite 25](https://www.motor-talk.de/forum/aktion/Attachment.html?attachmentId=733452#page=25)
+### Cinch auf Quadlock
+
+1. **Videosignal prüfen.** Versorge die Kamera nach Herstellerangabe. Stecke den gelben Cinchstecker hinter dem CIC zuerst in einen Videotester. Du brauchst ein stabiles **CVBS-Bild (FBAS)** in PAL oder NTSC. Zeigt der Tester AHD, stelle die Kamera nach ihrer Anleitung auf CVBS um und prüfe erneut. Ein passiver Adapter wandelt AHD nicht um. [Decoder-Referenz](https://www.analog.com/en/products/adv7180.html)
+2. **Eingang prüfen.** Version 0.6.0 wählt FBAS 1. Gleiche die Belegung am 40-poligen Quadlock (X13812 / A42\*1B) mit dem Stromlaufplan deines E91 ab. Die Zeichnung gilt für einen bestätigten, freien Eingang. Sind Kontakte belegt, kläre die vorhandene Quelle vor dem Anschluss. [BMW-Einbauanleitung, Seiten 6 und 12](https://www.e90post.com/forums/attachment.php?attachmentid=1164691&d=1425036692#page=6)
+
+![Cinchstecker und Adapterbuchse. Gelb führt zu Pin 18, Blau zu Pin 28. Pin 27 ist separat als Schirm markiert.](e91/cinch-rca.png)
+
+3. **Adapter prüfen.** Verwende eine Cinchbuchse mit passendem CIC-Kabelsatz. Prüfe die Zuordnung am abgezogenen Adapter mit dem Durchgangsprüfer. Die Farben in den Zeichnungen kennzeichnen Funktionen.
+
+| Anschluss am Adapter | Quadlock | Funktion |
+|---|---|---|
+| Mittelkontakt der Cinchbuchse | **18** | FBAS+ · Videosignal |
+| Außenring der Cinchbuchse | **28** | FBAS− · Videorückleiter |
+| Separater Schirm des Kabelsatzes laut Adapterplan | **27** | Abschirmung |
+
+**Keine 12 V auf die Videopins geben.** Hat der Adapter nur zwei Videoadern, bleibt Pin 27 frei. Verbinde Pin 27 und 28 nicht miteinander. Den Videorückleiter von der Karosseriemasse getrennt halten. Eine ungenutzte Zusatzader am Cinchkabel an beiden Enden isolieren.
+
+![Quadlock mit markierten Pins 18, 28 und 27. Links die Gerätebuchse, rechts die gespiegelte Kontaktseite des Kabelsteckers.](e91/quadlock-fbas1.de.png)
+
+4. **Stecker anschließen.** Vor dem Auspinnen oder Einsetzen der Kontakte die Stromversorgung nach BMW-Vorgabe trennen. Die Kabelseite des Steckers entspricht bei gleicher Oberkante der Ansicht A. Blickst du auf die Kontakte, gilt die gespiegelte Ansicht B. Prüfe die eingeprägten Nummern am Gehäuse. Kontakte verrasten, Einsatz sichern und den gelben Stecker in die Cinchbuchse stecken. [Steckeransicht, Abbildung 3 auf Seite 10](https://www.bmwcustomretrofit.com/Manuals/Extended_BMW_Exx_CIC_Camera_Emulator_Rev_2.pdf#page=10)
+
+### Stromversorgung der Kamera
+
+Die Zeichnung gilt für eine Kamera, die laut Hersteller für **12 V im Fahrzeug** geeignet ist. Prüfe Spannung, Polung und Stromaufnahme am konkreten Modell. Wähle **eine** der beiden Stromquellen. Die Sicherung gehört in die Plusleitung möglichst nahe am Abgriff. Ihre Größe richtet sich nach den Herstellerangaben und dem Leitungsquerschnitt.
+
+![Zwei alternative Stromquellen. A zeigt geschaltetes Plus am Sicherungskasten hinter dem Handschuhfach und einen Massepunkt. B zeigt Plus und Masse an der linken Kofferraumsteckdose. Beide Plusleitungen sind abgesichert.](e91/camera-power.de.png)
+
+- **A · Sicherungskasten auf der Beifahrerseite.** Hinter dem Handschuhfach anhand des fahrzeugeigenen Sicherungsplans einen geeigneten geschalteten Zubehörstromkreis auswählen. Mit einem passenden Sicherungsadapter die Kameraleitung separat absichern und die Originalsicherung beibehalten. Minus an einen vorgesehenen Karosseriemassepunkt anschließen. [BMW-Betriebsanleitung, Seite 135](https://www.kfz-handbuch.de/bmw/3er-reihe/e90-e91-e92-e93/65e1e3b18fe1e355378883?p=135)
+- **B · 12-V-Steckdose links im Kofferraum.** Falls vorhanden und geschaltet, einen passenden 12-V-Stecker mit abgesichertem Ausgang verwenden. Plus und Minus vom Stecker zur Kamera führen. Bei integrierter Sicherung schützt diese bereits die abgehende Leitung, sofern sie passend dimensioniert ist. [BMW E91 Touring, Seite 18](https://bmwtechinfo.bmwgroup.com/sib_attachments/B061105E91SportWagon.pdf#page=18)
+
+**Vor der Installation messen.** Prüfe die Spannung direkt an der Kamera unter Last, auch bei laufendem Motor. Sie muss bei eingeschalteter Zündung auch beim Aufruf über die PDC-Taste verfügbar sein. Prüfe nach dem Verriegeln und Einschlafen des Fahrzeugs, dass die Versorgung abschaltet. Bleibt Spannung anliegen, wähle einen anderen Abgriff.
+
+*Die Zeichnungen stammen aus dem Projekt. Die Anschlussbilder zeigen schematisch, wie die Leitungen verlaufen. Die Sicherungsplätze entnimmst du dem Plan deines Fahrzeugs.*
 
 ## 3. USB-Stick vorbereiten
 
