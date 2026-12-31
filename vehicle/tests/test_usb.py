@@ -27,7 +27,8 @@ class USBTest(unittest.TestCase):
             "#define HMI_CRC %du\nstatic const struct asset files[] = {%s};\n" %
             (zlib.crc32(DATA[1024:9216]), ", ".join(items)))
         subprocess.run(["cc", "-Wall", "-Wextra", "-Werror", "-std=gnu99",
-                        "-DE91_REHEARSAL", "-I", str(work), str(HERE / "installer.c"),
+                        "-DE91_REHEARSAL", "-DE91_MENU", "-I", str(work), str(HERE / "installer.c"),
+                        str(HERE / "menu.c"), str(HERE / "tests/screen.c"),
                         "-o", str(cls.exe), "-lz", *os.getenv("TEST_FLAGS", "").split()], check=True)
 
     @classmethod
@@ -61,6 +62,56 @@ class USBTest(unittest.TestCase):
         self.assertEqual(self.other.read_text(), "unchanged")
         self.assertFalse((self.root / "RW").exists())
         return result.stdout
+
+    def menu(self, keys, ok=True):
+        marker = self.usb / "E91/START.TXT"
+        marker.parent.mkdir(exist_ok=True)
+        marker.touch()
+        channel = self.root / "dev/ipc/ioc/ch4"
+        channel.parent.mkdir(parents=True, exist_ok=True)
+        stream = bytearray()
+        position = 0x8123
+        for seq, key in enumerate("-" + keys, 1):
+            if key in "+-":
+                position += 1 if key == "+" else -1
+                msg = bytes([16, 12, 0, 7, 6, 0, 1, 29, seq,
+                             position >> 8, position & 255, 30, 0])
+            else:
+                msg = bytes([32, 12, 0, 7, 6, 0, 1, 29, seq, int(key != "u"),
+                             0, 0 if key == "b" else 30, 2 if key == "b" else 1])
+            stream.extend(b"\x40\x01\x12\x01\x02\xe5\x01\x0c" + msg + b"\xfa\xde")
+        channel.write_bytes(stream)
+        return self.invoke("menu", ok)
+
+    def test_menu_requires_two_distinct_presses_and_explicit_choice(self):
+        for keys in ("b", "+dudub", "+dudduub", "+dubub", "+du+ubb"):
+            self.assertNotIn("DONE install", self.menu(keys))
+            self.assertFalse(self.dst.exists())
+            self.assertFalse((self.usb / "SAVE").exists())
+        self.assertIn("DONE install", self.menu("+du+dub"))
+        self.assertTrue(self.dst.exists())
+        self.assertIn("DONE remove", self.menu("++++du+dub"))
+        self.assertFalse(self.dst.exists())
+
+    def test_menu_checks_compatibility_and_readiness(self):
+        self.assertNotIn("DONE activate", self.menu("++dub"))
+        self.assertFalse(self.dst.exists())
+        self.invoke("install")
+        self.assertNotIn("DONE activate", self.menu("++dub"))
+        self.ready()
+        self.assertIn("DONE activate", self.menu("++du+dub"))
+        self.invoke("remove")
+        self.dev.write_bytes(bytes(len(DATA)))
+        self.assertNotIn("DONE install", self.menu("+dub"))
+        self.assertFalse(self.dst.exists())
+
+    def test_menu_fails_closed_on_truncated_input_and_failed_backup(self):
+        self.menu("+du+d", False)
+        self.assertFalse(self.dst.exists())
+        (self.usb / "SAVE").touch()
+        self.assertIn("ERROR install", self.menu("+du+dub", False))
+        self.assertFalse(self.dst.exists())
+        self.assertFalse((self.ram / "e91prk.lock").exists())
 
     def test_coding_and_crash_history(self):
         (self.coding / "HMI").write_bytes(bytes(120))

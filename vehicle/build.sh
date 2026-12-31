@@ -30,21 +30,33 @@ limactl shell bmw-cic -- docker run --rm --platform linux/386 --network none \
     '
 python3 -I tools/check_imports.py "$work/PRK/ParkingMenu.so" "$libs/libAppFramework.A.so" \
     "$libs/libCoreFramework.A.so" "$libs/libecpp-ne.so.4" "$libs/libc.so.2" "$libs/libm.so.2"
-cp vehicle/installer.c vehicle/transaction.inc "$work/vehicle/"
+mkdir -p "$work/lab"
+cp lab/gf.h "$work/lab/"
+cp vehicle/installer.c vehicle/transaction.inc vehicle/menu.{c,h} vehicle/screen.c "$work/vehicle/"
 python3 -I vehicle/make_payload.py "$work" "$libs/../../usr/Hmi/bin/HmiMain"
 limactl shell bmw-cic -- docker run --rm --platform linux/386 --network none \
     -v "$sdk:/sdk:ro" -v "$work:/work" -w /work --entrypoint /bin/sh \
     bmw-cic-sh4-sdk:qnx632 -euc '
         setup-sdk.sh
         GCC=sh-unknown-nto-qnx6.3.0-gcc
+        for lib in gf lmgr; do
+            sed -n "s/^extern [a-z]* \\(${lib}[a-zA-Z_]*\\)(.*/\\1/p" vehicle/screen.c lab/gf.h |
+                sort -u | while read -r name; do
+                    echo "void $name(void) {}"
+                done > stub.c
+            if [ "$lib" = gf ]; then soname=libgf.so.1; else soname=libproject_qnxapp_collect_srvlayermanager_client.so; fi
+            $GCC -m4 -ml -shared -nostdlib -Wl,-soname,"$soname" -o "$lib.so" stub.c
+        done
         for name in MAINT REHEARSE; do
             TEST=
             if [ "$name" = "REHEARSE" ]; then TEST="-DE91_REHEARSAL -DE91_HMI_FIXTURE"; fi
-            $GCC -m4 -ml -O2 -Wall -W -std=gnu99 $TEST -o "$name" vehicle/installer.c \
+            $GCC -m4 -ml -O2 -Wall -W -std=gnu99 -DE91_MENU $TEST -o "$name" \
+                vehicle/installer.c vehicle/menu.c vehicle/screen.c ./gf.so ./lmgr.so \
                 "$QNX_TARGET/shle/usr/lib/libz.a"
         done
     '
-python3 -I tools/check_imports.py "$work/MAINT" "$libs/libc.so.2"
+python3 -I tools/check_imports.py "$work/MAINT" "$libs/libc.so.2" "$libs/libgf.so.1" \
+    "$libs/libproject_qnxapp_collect_srvlayermanager_client.so"
 mkdir -p vehicle/out/PRK
 cp "$work"/PRK/ParkingMenu.* vehicle/out/PRK/
 cp "$work"/{MAINT,REHEARSE,vehicle/payload.h} vehicle/out/

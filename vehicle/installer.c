@@ -426,6 +426,31 @@ static int flash_window(int add)
 
 #include "transaction.inc"
 
+#ifdef E91_MENU
+#include "menu.h"
+
+static enum status menu_status(void)
+{
+    if (!firmware()) return UNSUPPORTED;
+    if (!directory(PARENT) || read_only() != 1) return BLOCKED;
+    enum state status = inspect();
+    unsigned char current[120], active[120], hmi[120];
+    if (status == FOREIGN || !read_coding(EXBOX, current)) return BLOCKED;
+    if (status == ABSENT && missing(RECORD))
+        return enabled() && supported(current) ? STOCK : BLOCKED;
+    struct original r;
+    if (!read_record(&r) || !read_coding(HMI_BLOCK, hmi) || memcmp(hmi, r.hmi, 120))
+        return BLOCKED;
+    camera_values(r.exbox, active);
+    if (!compatible(current, r.exbox, active)) return BLOCKED;
+    if (status != OWN) return RECOVERY;
+    if (!memcmp(current, active, 120)) return ACTIVE;
+    if (memcmp(current, r.exbox, 120)) return RECOVERY;
+    return same(READY, (const unsigned char *)READY_TEXT, sizeof READY_TEXT-1)
+        ? READY_TO_CODE : INSTALLED;
+}
+#endif
+
 static int run(const char *action)
 {
     if (!strcmp(action, "logs")) return collect();
@@ -471,7 +496,19 @@ int main(int argc, char **argv)
     int lock = open(LOCK, O_CREAT | O_EXCL | O_WRONLY, 0600);
     if (lock < 0) { report("Busy or stale lock. Do not retry until next normal start."); return 3; }
     close(lock);
+#ifdef E91_MENU
+    int ok;
+    if (!strcmp(argv[2], "menu")) ok = menu_run(usb, menu_status(), run);
+    else {
+#ifdef E91_REHEARSAL
+        ok = run(argv[2]);
+#else
+        ok = report("Use the USB menu");
+#endif
+    }
+#else
     int ok = run(argv[2]);
+#endif
     unlink(LOCK);
     return ok ? 0 : 1;
 }

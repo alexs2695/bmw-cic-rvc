@@ -1,35 +1,39 @@
-BMW CIC Rückfahrkamera | 1019C Build 91 | 0.6.0-rc.1
+BMW CIC Rückfahrkamera | 1019C Build 91 | 0.6.0-rc.2
 
 Prüfversion für den E91 mit vier Parksensoren vorne und vier hinten.
-Im Simulator und mit Testdaten geprüft. Fahrzeugtest und Rückbau am
-echten CIC stehen aus. Vor der ersten Verwendung die Anleitung lesen.
+Im E91-Emulator mit Testdaten geprüft. Fahrzeugtest und Rückbau am
+echten CIC stehen aus. Anleitung und Voraussetzungen
 https://github.com/alexs2695/bmw-cic-rvc/blob/main/docs/install.de.md
 
-1. Prüfe deine CIC-Version und den Kameraeingang. Das Kamerabild muss
-   als CVBS am freien Eingang FBAS 1 anliegen. Verwende am Prüfstand
-   eine stabile Stromversorgung und halte einen Rückweg bereit.
+1. CIC-Version prüfen. Die Kamera muss CVBS am freien Eingang FBAS 1
+   liefern. Am Prüfstand für stabile Stromversorgung und einen
+   unabhängigen Wiederherstellungsweg sorgen.
 
-2. Kopiere den Inhalt der ZIP auf einen leeren FAT32-Stick mit mindestens
-   200 MB freiem Platz. Im Stammverzeichnis liegen copie_scr.sh,
-   LIESMICH.TXT und der Ordner E91. INSTALL.TXT startet die Installation.
-   Der Stick erstellt und prüft die Sicherung vor dem Einbau des Plugins.
+2. Die ZIP auf einen leeren FAT32-Stick mit mindestens 200 MB freiem
+   Platz entpacken. Im Stammverzeichnis liegen copie_scr.sh,
+   LIESMICH.TXT und der Ordner E91. Alle Dateinamen beibehalten.
 
-3. Warte am Prüfstand auf DONE install in RESULT.TXT. Den Stick erst
-   nach Abschluss abziehen. Sichere den ganzen Ordner SAVE privat.
-   Starte das CIC neu und prüfe die serienmäßige Einparkhilfe.
+3. Das CIC vollständig hochfahren lassen. Den Stick im Handschuhfach
+   einstecken. Im Menü den iDrive-Controller drehen und drücken.
+   Zum Starten auf Bestätigen drehen und erneut drücken.
+   Mit Zurück oder BACK die Auswahl abbrechen.
 
-4. Für den nächsten Schritt E91/FERTIG.TXT in E91/AKTIV.TXT umbenennen,
-   ohne den Inhalt zu ändern. Stick wieder einstecken. Prüfe DONE activate,
-   starte das CIC neu und teste die Kamera im Stand.
+4. Plugin installieren wählen. Der Installer sichert und prüft die
+   Originaldaten vor der Installation. Zum reinen Backup Sicherung
+   erstellen wählen. Stick bis zum Abschluss eingesteckt lassen.
 
-Rückbau: E91/FERTIG.TXT in E91/RUECK.TXT umbenennen. Der Stick stellt
-die ursprünglichen Einstellungen wieder her und entfernt das Plugin.
-Nach DONE remove neu starten und Einparkhilfe und Warntöne prüfen.
+5. Bei Plugin installiert das Menü schließen, den Stick abziehen und
+   den Ordner SAVE privat sichern. CIC neu starten und PDC prüfen.
+   Denselben Stick mit der Sicherung erneut einstecken.
 
-Diagnose: FERTIG.TXT in LOG.TXT umbenennen. Das Protokoll liegt in
-LOG0001/PARK.TXT oder im nächsten freien Ordner.
-Nur sichern: INSTALL.TXT vor dem ersten Einstecken in BACKUP.TXT umbenennen.
+6. Bei Plugin gestartet die Aktion Kamera codieren bestätigen.
+   Nach Kamera codiert das Menü schließen, Stick abziehen und das
+   CIC neu starten. Kamerabild, Einparkhilfe und Warntöne im Stand prüfen.
 
-Pro Durchlauf genau eine Aktion. FERTIG.TXT bestätigt nur die Auswahl.
-Bei STOP, ERROR, CRITICAL oder fehlendem DONE den Vorgang prüfen.
+Rückbau stellt die ursprüngliche Codierung wieder her und entfernt
+das Plugin. Danach CIC neu starten und PDC, Warntöne und CarPlay prüfen.
+Diagnose speichern schreibt das Protokoll in LOG0001/PARK.TXT oder
+den nächsten freien Ordner. Pro Einstecken ist eine Aktion möglich.
+
+Bei einem Fehler RESULT.TXT prüfen und den nächsten Schritt aussetzen.
 Die Sicherung enthält private Daten. Die ZIP enthält keine BMW-Firmware.

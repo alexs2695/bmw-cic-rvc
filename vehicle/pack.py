@@ -7,7 +7,7 @@ import tempfile
 import zipfile
 
 HERE = Path(__file__).resolve().parent
-RELEASE = "BMW-CIC-RVC-1019C-0.6.0-rc.1.zip"
+RELEASE = "BMW-CIC-RVC-1019C-0.6.0-rc.2.zip"
 
 
 def package():
@@ -15,6 +15,8 @@ def package():
     helper = (out / "MAINT").read_bytes()
     if not helper.startswith(b"\x7fELF") or b"1019C-car 0.6" not in helper or b"E91_FAULT" in helper:
         raise ValueError("Wrong USB program")
+    if b"1019C USB MENU" not in helper:
+        raise ValueError("Menu build required")
     target = out / "media"
     target.mkdir(exist_ok=True)
     if any(p.name != RELEASE for p in target.glob("*.zip")):
@@ -29,7 +31,7 @@ def package():
         subprocess.run([sys.executable, "-I", HERE.parent / "tools/copiescr.py",
                         plain, encoded], check=True)
         entries = {"copie_scr.sh": encoded.read_bytes(), "E91/MAINT": helper,
-                   "E91/INSTALL.TXT": (token + "\n").encode(),
+                   "E91/START.TXT": (token + "\n").encode(),
                    "LIESMICH.TXT": (HERE / "LIESMICH.TXT").read_bytes()}
         with zipfile.ZipFile(target / RELEASE, "w") as archive:
             for name, data in entries.items():
