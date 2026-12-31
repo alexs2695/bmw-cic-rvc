@@ -4,7 +4,7 @@
 
 **B1009-500-1019C Build 91 on the E91 comes first.** Start with [#1](https://github.com/alexs2695/bmw-cic-rvc/issues/1) to verify the backup and recovery path on the bench. In parallel, [#4](https://github.com/alexs2695/bmw-cic-rvc/issues/4) checks the fitted camera signal and input. Collect the samples for #3 during the installation in #2, before removing the plugin.
 
-The [0.6.0-rc.2 test release](https://github.com/alexs2695/bmw-cic-rvc/releases/tag/v0.6.0-rc.2) includes one USB package with an iDrive menu for backup, installation, camera coding, diagnostics and removal. The [simulator](e91/lab.md) shows the moving guides. The vehicle test and rollback on the physical CIC are pending. [Test evidence](../vehicle/TESTS.md)
+The [0.6.0-rc.2 test release](https://github.com/alexs2695/bmw-cic-rvc/releases/tag/v0.6.0-rc.2) includes two USB packages with German and English iDrive menus for backup, installation, camera coding, diagnostics and removal. The [simulator](e91/lab.md) shows the moving guides. The vehicle test and rollback on the physical CIC are pending. [Test evidence](../vehicle/TESTS.md)
 
 ## Milestones and sequence
 

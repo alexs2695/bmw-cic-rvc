@@ -17,9 +17,11 @@ python3 vehicle/tests/test_backup.py
 python3 vehicle/tests/test_media.py
 ```
 
-Der Compiler im netzlosen Container erzeugt eine SH-4-Bibliothek mit `E91_CAR_1019C` und zwei eigenständige Werkzeuge. `MAINT` enthält das Menü und den Installer. Nur diese Fahrzeugfassung gelangt in die ZIP in `vehicle/out/media`. Der USB-Starter verwendet den unveränderten Paketgenerator des Projekts. `REHEARSE` ist für ein simuliertes Dateisystem gebaut und kann keine Partition einhängen. Die generierte Datei `payload.h` enthält die Plugin-Dateien und einen Versionsabgleich für den Abschnitt der originalen HmiMain im 128-MiB-Abbild. Der Build verlangt den SHA-256-Wert der lokal gesicherten HmiMain. Identitätsprüfung und CRC32 schützen vor Verwechslungen und Übertragungsfehlern. Sie authentifizieren keinen fremden Stick.
+Der Compiler im netzlosen Container erzeugt eine SH-4-Bibliothek mit `E91_CAR_1019C`. Beide Menüsprachen verwenden dieselbe Plugin-Datei und dieselbe Sicherungslogik. `MAINT` enthält den deutschen Installer, `MAINT-EN` den englischen. Der Paketgenerator legt die beiden ZIP-Dateien mit den Endungen `-DE.zip` und `-EN.zip` sowie `SHA256SUMS.txt` in `vehicle/out/media` ab. In beiden Archiven heißt die Fahrzeugfassung `E91/MAINT`. Der USB-Starter verwendet den unveränderten Paketgenerator des Projekts. `REHEARSE` und `REHEARSE-EN` sind für das simulierte Dateisystem gebaut und können keine Partition einhängen. Die generierte Datei `payload.h` enthält die Plugin-Dateien und einen Versionsabgleich für den Abschnitt der originalen HmiMain im 128-MiB-Abbild. Der Build verlangt den SHA-256-Wert der lokal gesicherten HmiMain. Identitätsprüfung und CRC32 schützen vor Verwechslungen und Übertragungsfehlern. Sie authentifizieren keinen fremden Stick.
 
-Für die zwei temporären Testsitzungen mit den vorhandenen lokalen E91-Eingaben den folgenden Befehl ausführen. Die erste Instanz führt den ZIP-Starter mit `REHEARSE` und echten iDrive-Ereignissen im Emulator aus. Sie prüft Anzeige, Abbruch, Backup, Installation, Codierung, Diagnose und Rückbau mit Testdateien. Die zweite Instanz prüft das aktive Parkmenü.
+Mit `/bin/zsh -f vehicle/build.sh --reuse-plugin` lassen sich beide Installer mit den vorhandenen Plugin-Dateien aus `vehicle/out/PRK` bauen. So bleibt die Kennung einer bereits installierten Fassung erhalten. Prüfe für das Release die Prüfsumme von `ParkingMenu.so` im [Testprotokoll](TESTS.md).
+
+Der folgende Befehl startet drei temporäre Sitzungen mit den vorhandenen lokalen E91-Eingaben. Die ersten beiden prüfen jeweils einen ZIP-Starter mit iDrive-Ereignissen im Emulator. Die Prüfung umfasst Anzeige, Abbruch, Backup, Installation, Codierung, Diagnose und Rückbau mit Testdateien. Die dritte Instanz prüft das aktive Parkmenü.
 
 ```sh
 EMU="$PWD/../bmw-cic-emulator"
@@ -41,7 +43,7 @@ export PYTHONPATH="$EMU/emulator:$HOME/Library/Caches/bmw-cic-emulator/park-rend
 
 Der [USB-Starter](launcher.sh) prüft die Paketkennung in `E91/START.TXT`, kopiert `MAINT` in den Arbeitsspeicher und startet das [Menü](menu.c). Die [Anzeige](screen.c) verwendet eine eigene Fläche des QNX-Layermanagers auf dem 1280 × 480 Display. Nach dem Schließen kehrt sie zum BMW-Menü zurück. Die Schrift und das Layout stammen aus diesem Projekt.
 
-Das Menü liest die iDrive-Ereignisse über `/dev/ipc/ioc/ch4`. Der erste Drehwert setzt den Bezugspunkt. Ein Druck mit anschließendem Loslassen öffnet die Rückfrage. Dort ist **Zurück** vorausgewählt. Erst die Wahl von **Bestätigen** und ein weiterer Tastendruck führen die Aktion aus. Nach 90 Sekunden ohne Eingabe schließt das Menü. `RESULT.TXT` hält Auswahl und Ergebnis fest.
+Das Menü liest die iDrive-Ereignisse über `/dev/ipc/ioc/ch4`. Der erste Drehwert setzt den Bezugspunkt. Ein Druck mit anschließendem Loslassen öffnet die Rückfrage. Dort ist **Zurück** bzw. **Back** vorausgewählt. Erst die Wahl von **Bestätigen** bzw. **Confirm** und ein weiterer Tastendruck führen die Aktion aus. Nach 90 Sekunden ohne Eingabe schließt das Menü. `RESULT.TXT` hält Auswahl und Ergebnis fest.
 
 Die Steuerung liest die Eingaben parallel zur BMW-Oberfläche. Am Prüfstand müssen wir prüfen, ob diese während der Bedienung im Hintergrund reagiert. Das Menü ändert den Arbeitsspeicher von HmiMain nicht. Die [IOC-Beschreibung](https://github.com/isaacrivas10/bmw-cic-emulator/blob/main/docs/research/CH4-WIRE-FORMAT.md) dokumentiert die Ereignisse. [Menütest](tests/test_guest.py) und [Prüfprotokoll](TESTS.md) zeigen den Ablauf.
 

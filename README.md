@@ -7,7 +7,7 @@
 <p align="center">The BMW parking menu shows the camera view beside the factory parking sensors. The camera connects directly to the CIC.</p>
 
 <p align="center">
-  <strong><a href="https://github.com/alexs2695/bmw-cic-rvc/releases/download/v0.6.0-rc.2/BMW-CIC-RVC-1019C-0.6.0-rc.2.zip">Download USB package</a></strong> ·
+  <strong><a href="https://github.com/alexs2695/bmw-cic-rvc/releases/download/v0.6.0-rc.2/BMW-CIC-RVC-1019C-0.6.0-rc.2-EN.zip">English USB package</a></strong> · <a href="https://github.com/alexs2695/bmw-cic-rvc/releases/download/v0.6.0-rc.2/BMW-CIC-RVC-1019C-0.6.0-rc.2-DE.zip">Deutsch</a> ·
   <a href="#contribute">Simulator &amp; development</a> ·
   <a href="#installation">Installation</a> ·
   <a href="docs/roadmap.md">Roadmap</a>
@@ -27,21 +27,21 @@ When I stopped the video feed, the CIC switched to the large rear PDC view. Chan
 
 ## Installation
 
-**[Download the USB package for CIC 1019C Build 91](https://github.com/alexs2695/bmw-cic-rvc/releases/download/v0.6.0-rc.2/BMW-CIC-RVC-1019C-0.6.0-rc.2.zip)** · [Release and checksum](https://github.com/alexs2695/bmw-cic-rvc/releases/tag/v0.6.0-rc.2)
+**CIC 1019C Build 91** · [English (EN)](https://github.com/alexs2695/bmw-cic-rvc/releases/download/v0.6.0-rc.2/BMW-CIC-RVC-1019C-0.6.0-rc.2-EN.zip) · [German (DE)](https://github.com/alexs2695/bmw-cic-rvc/releases/download/v0.6.0-rc.2/BMW-CIC-RVC-1019C-0.6.0-rc.2-DE.zip) · [Release and checksum](https://github.com/alexs2695/bmw-cic-rvc/releases/tag/v0.6.0-rc.2)
 
 This is a test build for the E91 with four front and four rear parking sensors. **Vehicle testing and rollback on the physical CIC are still pending.** Download access requires membership in the private repository.
 
 <p align="center">
-  <img src="docs/e91/menu.png" width="880" alt="German USB menu in the E91 emulator with plugin installation selected and a note about the automatic backup">
+  <img src="docs/e91/menu-en.png" width="880" alt="English USB menu in the E91 emulator with plugin installation selected and a note about the automatic backup">
 </p>
 
 1. [Check your CIC version and wiring](docs/install.md). The camera must supply CVBS on FBAS 1.
 2. Extract the ZIP directly onto an empty FAT32 drive. At the bench, wait for the CIC to finish booting and plug the drive into the glovebox USB port.
-3. Turn the iDrive controller to **Plugin installieren** (install plugin) and press it. Turn to **Bestätigen** (confirm) and press again. The installer saves and verifies your original data first.
-4. When **Plugin installiert** appears, close the menu, unplug the drive and restart the CIC. Check the parking sensors and reinsert the same drive.
-5. Once you see **Plugin gestartet** (plugin running), confirm **Kamera codieren** (code camera). After **Kamera codiert**, close the menu, unplug the drive and restart the CIC. Check the picture while stationary.
+3. Turn the iDrive controller to **Install plugin** and press it. Turn to **Confirm** and press again. The installer saves and verifies your original data first.
+4. When **Plugin installed** appears, close the menu, unplug the drive and restart the CIC. Check the parking sensors and reinsert the same drive.
+5. Once you see **Plugin running**, confirm **Code camera**. After **Camera coded**, close the menu, unplug the drive and restart the CIC. Check the picture while stationary.
 
-The menu also offers **Sicherung erstellen** (backup), **Diagnose speichern** (save diagnostics) and **Rückbau** (restore the original coding and remove the plugin). Keep the original file names.
+The menu also offers **Create backup**, **Save diagnostics** and **Roll back** to restore the original coding and remove the plugin. Keep the original file names.
 
 [Step-by-step USB guide](docs/e91/usb.md) · [Undo the installation](docs/e91/usb.md#removal)
 

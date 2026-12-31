@@ -42,12 +42,12 @@ Für den E91 ist FBAS 1 ein Kandidat. Die dokumentierte Zuordnung am 40-poligen 
 
 ## 3. USB-Stick vorbereiten
 
-Lade die [ZIP für 1019C](https://github.com/alexs2695/bmw-cic-rvc/releases/download/v0.6.0-rc.2/BMW-CIC-RVC-1019C-0.6.0-rc.2.zip) und die [Prüfsummendatei](https://github.com/alexs2695/bmw-cic-rvc/releases/download/v0.6.0-rc.2/SHA256SUMS.txt) in denselben Ordner. Dafür brauchst du Zugriff auf das private Repository. Bei einem eigenen Build liegen beide Dateien in `vehicle/out/media`. [Entwicklung und Build](../vehicle/README.md)
+Lade die [deutsche ZIP für 1019C (DE)](https://github.com/alexs2695/bmw-cic-rvc/releases/download/v0.6.0-rc.2/BMW-CIC-RVC-1019C-0.6.0-rc.2-DE.zip) und die [Prüfsummendatei](https://github.com/alexs2695/bmw-cic-rvc/releases/download/v0.6.0-rc.2/SHA256SUMS.txt) in denselben Ordner. Dafür brauchst du Zugriff auf das private Repository. Bei einem eigenen Build liegen die ZIP-Dateien und die Prüfsummen in `vehicle/out/media`. [Entwicklung und Build](../vehicle/README.md)
 
 Öffne am Mac das Terminal in diesem Ordner und prüfe die ZIP.
 
 ```sh
-shasum -a 256 -c SHA256SUMS.txt
+grep -- '-DE\.zip$' SHA256SUMS.txt | shasum -a 256 -c
 ```
 
 Die Ausgabe endet auf `OK`. Entpacke die ZIP auf einen leeren FAT32-Stick mit mindestens 200 MB freiem Platz. Im Stammverzeichnis findest du `copie_scr.sh`, `LIESMICH.TXT` und den Ordner `E91`.
